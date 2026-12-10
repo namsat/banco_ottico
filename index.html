@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Banco ottico — ottica geometrica e diffrazione</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* ============================================================
+   BANCO OTTICO — foglio di stile
+   1 token  2 base  3 header  4 layout  5 controlli  6 elementi
+   7 risultati  8 tabelle  9 aiuti  10 dialoghi  11 diffrazione
+   ============================================================ */
+
+/* ---------- 1. token ---------- */
+:root{
+ --bg:#f6f6f4;--card:#fff;--ink:#1a1a1a;--mut:#6b6b66;--line:#e2e2dd;--acc:#1a1a1a;--canvas:#fff;
+ --th:#5b76a8;--row:#e8eef8;--ok:#1d7a3a;--bad:#c0392b;
+ --c1:#2f6fd0;--c2:#1f9d6b;--c3:#8a4fd6;--c4:#d98a1c;--c5:#d6455d;
+ --c1b:#e6eefb;--c2b:#e2f4ec;--c3b:#efe7fa;--c4b:#fbf0dc;--c5b:#fbe6ea;
+ --rad:12px;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1e1e1c;--ink:#ecece8;--mut:#9a9a93;--line:#34342f;--acc:#ecece8;--canvas:#111110;
+ --th:#3f5680;--row:#23283a;--ok:#5fd07f;--bad:#ff7a6b;
+ --c1:#6fa3f5;--c2:#4fcf9b;--c3:#b88af2;--c4:#f0b04a;--c5:#f07b8e;
+ --c1b:#1d2740;--c2b:#17302a;--c3b:#2a2040;--c4b:#33291a;--c5b:#3a2026}}
+:root[data-theme="dark"]{--bg:#141413;--card:#1e1e1c;--ink:#ecece8;--mut:#9a9a93;--line:#34342f;--acc:#ecece8;--canvas:#111110;
+ --th:#3f5680;--row:#23283a;--ok:#5fd07f;--bad:#ff7a6b;
+ --c1:#6fa3f5;--c2:#4fcf9b;--c3:#b88af2;--c4:#f0b04a;--c5:#f07b8e;
+ --c1b:#1d2740;--c2b:#17302a;--c3b:#2a2040;--c4b:#33291a;--c5b:#3a2026}
+
+/* ---------- 2. base ---------- */
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Inter","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1{font-size:17px;margin:0}
+h2{font-size:15px;margin:0 0 10px}
+h3{font-size:12px;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+ul,ol{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.sub{color:var(--mut);font-size:12px}
+p.sub,p{margin:6px 0 0}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);
+ border-radius:9px;padding:7px 11px;transition:background .12s,color .12s,border-color .12s}
+button:hover{background:var(--bg)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.primary{background:var(--zc,var(--acc));color:var(--card);border-color:transparent;font-weight:600}
+.primary:hover{background:var(--zc,var(--acc));opacity:.87}
+.wideBtn{width:100%;margin-top:8px}
+
+/* ---------- 3. header ---------- */
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;
+ padding:9px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{margin-right:auto}
+.tabs{display:flex;gap:6px}
+.tab{border-radius:999px;font-weight:600;padding:7px 15px;border:1px solid transparent}
+.tab[data-pg=bench]{background:var(--c1b);color:var(--c1)}
+.tab[data-pg=ab]{background:var(--c5b);color:var(--c5)}
+.tab[data-pg=diff]{background:var(--c3b);color:var(--c3)}
+.tab.on[data-pg=bench]{background:var(--c1);color:var(--card)}
+.tab.on[data-pg=ab]{background:var(--c5);color:var(--card)}
+.tab.on[data-pg=diff]{background:var(--c3);color:var(--card)}
+.hact{display:flex;gap:7px;align-items:center}
+.hbtn{border-radius:999px;font-size:12px;color:var(--mut);padding:6px 11px}
+#vbtn{background:var(--c4b);color:var(--c4);font-weight:600;border-radius:999px;border-color:transparent;font-size:12px;padding:6px 12px}
+#vbtn.bad{background:var(--c5b);color:var(--bad)}
+.na{text-align:right;padding-left:14px;border-left:1px solid var(--line);min-width:90px}
+.na b{font-size:21px;display:block;line-height:1.1}
+
+/* ---------- 4. layout ---------- */
+main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;padding:20px 24px 4px;max-width:1360px;margin:auto}
+.pg{display:none}.pg.on{display:grid}
+.one{grid-template-columns:minmax(0,1fr)}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:16px}
+.zone{border-left:4px solid var(--zc,var(--line))}
+.zone>h2,.zone>.hdr>h2{color:var(--zc)}
+.z1{--zc:var(--c1)}.z2{--zc:var(--c2);--zb:var(--c2b)}.z3{--zc:var(--c3)}.z5{--zc:var(--c5);--zb:var(--c5b)}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.hdr h2{margin:0}
+aside.zone{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 86px);overflow-y:auto;padding:14px}
+aside h3{color:var(--zc)}
+#pg-ab{grid-template-columns:330px minmax(0,1fr)}
+#pg-ab>.pghd{grid-column:1/-1;margin:-4px 0 -6px}
+#pg-ab>.pghd h2{color:var(--c5);font-size:16px}
+#pg-ab .card button{width:100%}
+.foot{display:flex;justify-content:center;gap:12px;align-items:center;padding:16px 24px 32px}
+#rstEv{background:var(--bad);color:var(--card);border-color:transparent;font-weight:600;padding:11px 20px;border-radius:10px}
+@media(max-width:900px){
+ main{grid-template-columns:1fr;padding:12px}
+ #pg-ab{grid-template-columns:1fr}
+ aside.zone{position:static;max-height:none}
+ header{position:static}
+ .brand .sub{display:none}
+ .na{border-left:0;padding-left:0;display:flex;align-items:baseline;gap:8px;text-align:left}
+ .na b{font-size:16px;display:inline}}
+
+/* ---------- 5. controlli ---------- */
+label{display:block;font-size:12px;color:var(--mut);margin:9px 0 3px}
+input,select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;
+ background:var(--card);color:var(--ink);font:inherit}
+input[type=range]{padding:0;accent-color:var(--zc,var(--c1))}
+input[type=checkbox]{width:auto;accent-color:var(--zc,var(--c1))}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row label{flex:1}
+.val{font-variant-numeric:tabular-nums;font-size:12px;font-weight:600}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:var(--mut)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.btns button{font-size:13px;padding:7px 6px}
+.wide{grid-column:1/-1}
+.sec{border-top:1px solid var(--line)}
+.sec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:11px 2px;font-weight:600;color:var(--zc)}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:"⌄";margin-left:auto;color:var(--mut);font-weight:400;transition:transform .15s}
+.sec[open]>summary::after{transform:rotate(180deg)}
+.secbody{padding:0 2px 14px}
+.secbody>:first-child{margin-top:0}
+.note{background:var(--bg);border-radius:8px;padding:7px 9px;margin-top:7px}
+
+/* ---------- 6. elementi ottici ---------- */
+.el{border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:var(--bg)}
+.el>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;padding:8px 9px}
+.el>summary::-webkit-details-marker{display:none}
+.el[open]>summary{border-bottom:1px solid var(--line)}
+.eln{font-weight:600;font-size:13px;white-space:nowrap}
+.elsum{color:var(--mut);font-size:11px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.elx{font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.acts{display:flex;gap:1px}
+.acts button,.del{border:0;background:none;color:var(--mut);padding:2px 6px;border-radius:6px;font-size:13px;line-height:1}
+.acts button:hover,.del:hover{color:var(--ink);background:var(--line)}
+.el .g{padding:9px}
+.el .g label{margin-top:4px}
+.badge{font-size:10px;font-weight:700;color:var(--bad);border:1px solid currentColor;border-radius:999px;padding:1px 6px;white-space:nowrap}
+.empty{font-size:12px;color:var(--mut);padding:10px 2px}
+
+/* ---------- 7. risultati ---------- */
+canvas{width:100%;display:block;border:1px solid var(--line);border-radius:10px;background:var(--canvas)}
+canvas#cv{cursor:grab;touch-action:pan-y;user-select:none}
+.tools{display:flex;gap:6px}
+.tools button{padding:5px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.chip{display:inline-flex;align-items:baseline;gap:7px;border:1px solid var(--line);border-radius:999px;
+ padding:4px 12px;font-size:12px;background:var(--bg)}
+.chip span{color:var(--mut)}
+.chip b{font-variant-numeric:tabular-nums}
+.chip.ok{border-color:var(--ok)}.chip.ok b{color:var(--ok)}
+.chip.bad{border-color:var(--bad)}.chip.bad b{color:var(--bad)}
+.msg{font-size:12px;color:var(--c2);font-weight:600;margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mut);margin-top:8px}
+.legend b{display:inline-block;width:20px;border-top:2px solid currentColor;vertical-align:3px;margin-right:6px}
+.legend .ds{border-top-style:dashed}
+.formula{font:12px ui-monospace,Menlo,monospace;background:var(--bg);padding:10px 12px;border-radius:8px;
+ color:var(--mut);overflow-x:auto;white-space:nowrap}
+.out{border:1px solid var(--line);border-radius:10px;text-align:center;padding:10px}
+.out span{font-size:11px;color:var(--mut);display:block}
+.out b{font-size:16px}
+.det{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.det figure{margin:0;text-align:center}
+
+/* ---------- 8. tabelle ---------- */
+.tw{overflow-x:auto;margin-top:12px;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--zc,var(--c1));color:var(--card);text-align:left;padding:8px 12px;font-weight:600}
+td{padding:7px 12px;background:var(--zb,var(--row));border-top:1px solid rgba(128,128,128,.14)}
+tr.grp td{background:var(--c4b);color:var(--c4);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+
+/* ---------- 9. aiuti contestuali ---------- */
+.hlp{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:6px;
+ border-radius:50%;border:1px solid currentColor;font-size:10px;font-weight:700;cursor:pointer;
+ color:var(--zc,var(--mut));user-select:none;vertical-align:middle;flex:none}
+.hnote{display:block;font-size:12px;line-height:1.4;color:var(--mut);background:var(--bg);
+ border-left:3px solid var(--zc,var(--line));border-radius:0 6px 6px 0;padding:6px 9px;margin:4px 0 7px}
+.hnote[hidden]{display:none}
+.guide{margin-top:10px;font-size:12px}
+.guide>summary{cursor:pointer;font-weight:600;color:var(--zc,var(--mut));list-style:none;display:inline-flex;gap:7px;align-items:center}
+.guide>summary::-webkit-details-marker{display:none}
+.guide>summary::before{content:"›";display:inline-block;transition:transform .15s}
+.guide[open]>summary::before{transform:rotate(90deg)}
+.guide p,.guide div{color:var(--mut)}
+
+/* ---------- 10. dialoghi ---------- */
+dialog{border:1px solid var(--line);border-top:4px solid var(--c4);border-radius:14px;background:var(--card);
+ color:var(--ink);width:min(860px,94vw);max-height:86vh;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;
+ border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2}
+.dlg-hd h2{margin:0;color:var(--c4)}
+.dlg-bd{padding:14px 16px 20px;overflow:auto;max-height:calc(86vh - 56px)}
+#gdlg{border-top-color:var(--c1)}#gdlg .dlg-hd h2{color:var(--c1)}
+.vbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.vbar input[type=search]{flex:1;min-width:150px}
+
+/* ---------- 11. diffrazione ---------- */
+.dfwrap{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+.df-ctrl{display:flex;flex-direction:column;gap:12px;position:sticky;top:72px;max-height:calc(100vh - 90px);
+ overflow-y:auto;padding-right:6px}
+.df-ctrl>div{background:var(--c3b);border-radius:10px;padding:10px 12px}
+.df-ctrl h3{color:var(--c3)}
+.df textarea{font:12px ui-monospace,Menlo,monospace}
+.df input[type=file]{border:0;padding:4px 0;font-size:12px}
+.df math{font-size:1.05em}
+#df_ap{width:140px;height:140px;image-rendering:pixelated}
+#df_scr{width:440px;max-width:100%;aspect-ratio:1;background:#000;cursor:grab;touch-action:none;user-select:none}
+.df-out{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.df-info{flex:1;min-width:220px}
+.il{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:5px 0;font-size:12px}
+.il span:first-child{color:var(--mut)}
+.df-bar{height:10px;border-radius:4px;margin-top:10px;
+ background:linear-gradient(90deg,#000004,#280b54,#65156e,#9f2a63,#d44842,#f57d15,#fac127,#fcffa4)}
+@media(max-width:900px){.dfwrap{grid-template-columns:1fr}.df-ctrl{position:static;max-height:none}}
+</style></head>
+<body>
+
+<header>
+ <div class="brand"><h1>Banco ottico</h1><div class="sub">Ottica geometrica, aberrazioni e diffrazione — workbench didattico</div></div>
+ <nav class="tabs" aria-label="Sezioni">
+  <button class="tab on" data-pg="bench">Banco ottico</button>
+  <button class="tab" data-pg="ab">Aberrazioni</button>
+  <button class="tab" data-pg="diff">Diffrazione</button>
+ </nav>
+ <div class="hact">
+  <button id="gbtn" class="hbtn" title="Come si usa l’app">? Guida</button>
+  <button id="thBtn" class="hbtn" title="Chiaro / scuro / automatico">Tema: auto</button>
+  <button id="vbtn" title="Controlli automatici di fisica">Verifiche</button>
+ </div>
+ <div class="na" id="naBox"><span class="sub">NA obiettivo</span><b id="naTop">–</b><span class="sub" id="naSub"></span></div>
+</header>
+
+<main class="pg on" id="pg-bench">
+<aside class="card zone z1" id="benchSide">
+ <label for="scen">Scenario rapido</label>
+ <select id="scen">
+  <option value="">— configurazione manuale —</option>
+  <option value="single">Lente singola, immagine 1:1</option>
+  <option value="two">Due lenti: lettera F diritta</option>
+  <option value="micro">Microscopio corretto all’infinito</option>
+  <option value="immersion">Microscopio a immersione in olio</option>
+  <option value="tele">Telescopio kepleriano</option>
+  <option value="prism">Prisma con luce bianca</option>
+  <option value="grating">Reticolo con luce bianca</option>
+  <option value="pol">Polarizzatori incrociati + λ/4</option>
+  <option value="ab">Lente molto aberrata (da correggere)</option>
+ </select>
+ <div class="sub note" id="scenNote">Scegli uno scenario per impostare oggetto, elementi e CCD in un colpo solo, poi ritocca i parametri qui sotto.</div>
+
+ <details class="sec" open><summary>① Oggetto e illuminazione</summary><div class="secbody">
+  <label for="obj">Tipo di oggetto</label>
+  <select id="obj"><option value="line">Segmento</option><option value="pt">Sorgente puntiforme</option><option value="F">Lettera F</option></select>
+  <div class="g">
+   <div><label for="oh">Altezza Y (mm)</label><input type="number" id="oh" value="10" step="any"></div>
+   <div><label for="x0">Posizione (cm)</label><input type="number" id="x0" value="0" step="any"></div></div>
+  <div class="g">
+   <div><label for="ill">Illuminazione</label><select id="ill"><option value="mono">Monocromatica</option><option value="white">Luce bianca</option></select></div>
+   <div id="lamW"><label for="lam">λ (nm)</label><input type="number" id="lam" value="550" min="380" max="780" step="any"></div></div>
+  <label for="spol">Polarizzazione della sorgente</label>
+  <select id="spol"><option value="unpol">Non polarizzata</option><option value="H">Lineare orizzontale (0°)</option><option value="V">Lineare verticale (90°)</option><option value="d45">Lineare +45°</option><option value="d135">Lineare −45°</option><option value="R">Circolare destra</option><option value="L">Circolare sinistra</option></select>
+ </div></details>
+
+ <details class="sec" open><summary>② Fascio</summary><div class="secbody">
+  <label for="char">Carattere</label>
+  <select id="char"><option value="div">Divergente</option><option value="col">Collimato</option><option value="conv">Convergente</option></select>
+  <div class="row"><label for="ang"><span id="angL">Semiangolo</span></label><span class="val" id="angV">12°</span></div>
+  <input type="range" id="ang" min="0" max="30" step="1" value="12">
+ </div></details>
+
+ <details class="sec"><summary>③ Mezzo di immersione</summary><div class="secbody">
+  <label for="med">Preset (obiettivo ↔ campione)</label>
+  <select id="med"><option value="1">Aria (n = 1)</option><option value="1.333">Acqua (n = 1.333)</option><option value="1.473">Glicerina (n = 1.473)</option><option value="1.515">Olio (n = 1.515)</option></select>
+  <div class="row"><label for="n">Indice di rifrazione n</label><span class="val" id="nV">1.000</span></div>
+  <input type="range" id="n" min="1" max="1.6" step="0.001" value="1">
+  <p class="sub">L’indice cambia la potenza della prima superficie dell’obiettivo: cambiano fuoco e sfocatura. NA = n·sin θ.</p>
+ </div></details>
+
+ <details class="sec" open><summary>④ Rivelatore (CCD)</summary><div class="secbody">
+  <label for="det">Posizione dall’oggetto (cm)</label><input type="number" id="det" value="60" step="any">
+ </div></details>
+
+ <details class="sec"><summary>⑤ Aberrazioni delle lenti</summary><div class="secbody">
+  <div class="row"><label for="abk">Intensità (0 = ideale, 1 = reale)</label><span class="val" id="abkV">1.0</span></div>
+  <input type="range" id="abk" min="0" max="5" step="0.1" value="1">
+  <button id="abOpt" class="wideBtn">Ottimizza la forma delle lenti</button>
+  <details class="guide"><summary>Che cosa succede e come si corregge</summary>
+   <p>Vale per tutte le lenti del banco: i raggi sono rifratti con la legge di Snell esatta sulle due superfici (sferica, coma, astigmatismo, curvatura di campo, distorsione; la cromatica segue la luce bianca). Valori sopra 1 amplificano l’effetto per vederlo meglio.</p>
+   <p>Per correggere: «Ottimizza la forma delle lenti» sceglie per ogni lente la curvatura che minimizza l’aberrazione a parità di focale; una lente negativa vicina alla positiva compensa la sferica solo se ben piegata; un diaframma riduce i raggi periferici. Per studiarle una per una usa la scheda <b>Aberrazioni</b>.</p>
+  </details>
+ </div></details>
+
+ <details class="sec" open><summary>⑥ Elementi ottici</summary><div class="secbody">
+  <div id="els"></div>
+  <div class="btns">
+   <button data-add="lens">+ Lente</button><button data-add="aperture">+ Diaframma</button>
+   <button data-add="slit">+ Fenditura</button><button data-add="grating">+ Reticolo</button>
+   <button data-add="prism">+ Prisma</button><button data-add="polarizer">+ Polarizzatore</button>
+   <button data-add="waveplate">+ Lamina di ritardo</button><button data-add="filter">+ Filtro</button>
+   <button class="wide" id="elSort">Ordina per posizione</button></div>
+  <h3>Montaggio automatico</h3>
+  <button id="relay" class="wideBtn">Microscopio corretto all’infinito</button>
+  <label class="chk" for="ocChk"><input type="checkbox" id="ocChk" checked> Aggiungi oculare + occhio (CCD = retina)</label>
+  <p class="sub">La prima lente fa da obiettivo: viene messa alla distanza giusta perché il campione stia sul suo piano focale anteriore, poi arrivano una lente di tubo e, se spuntato, un oculare con l’occhio sulla pupilla d’uscita. Altrimenti il CCD resta sul piano immagine primario.</p>
+  <div class="btns"><button id="rstL">Reset lenti</button><button id="rstA">Reset banco</button></div>
+ </div></details>
+</aside>
+
+<div class="col">
+ <section class="card zone z1">
+  <div class="hdr"><h2>Tracciamento dei raggi</h2>
+   <div class="tools"><button id="zin" aria-label="Zoom avanti">＋</button><button id="zout" aria-label="Zoom indietro">−</button><button id="zfit">Adatta</button></div></div>
+  <canvas id="cv" width="1000" height="400"></canvas>
+  <div class="chips" id="chips"></div>
+  <div class="msg" id="msg"></div>
+  <div id="micro" style="display:none;margin-top:12px">
+   <div class="tw" style="margin-top:0"><table id="microT"></table></div>
+   <p class="sub">+ = diritta, − = capovolta rispetto all’oggetto. M<sub>oc</sub> è l’ingrandimento angolare rispetto all’occhio nudo a 250 mm. Dopo aver cambiato una focale, ripremi il pulsante del microscopio per riposizionare le lenti.</p></div>
+  <details class="guide"><summary>Legenda e comandi del grafico</summary>
+   <div class="legend">
+    <span><b style="color:#49b04a"></b>raggi (colore = lunghezza d’onda)</span>
+    <span><b class="ds" style="color:#888"></b>ordini diffratti del reticolo</span>
+    <span><b class="ds" style="color:#1aa39a"></b>piani principali H, H′ delle lenti spesse</span>
+    <span><b style="color:#5b76a8"></b>CCD</span></div>
+   <p>Rotella = zoom su entrambi gli assi (Shift = solo x, Alt = solo y) · trascina = sposta · doppio clic = ingrandisci · «Adatta» ripristina la vista. La scala in centimetri è in alto nel grafico.</p>
+  </details>
+ </section>
+
+ <section class="card zone z1"><h2>Oggetto e immagine sul rivelatore</h2>
+  <div class="det">
+   <figure><canvas id="obv" width="300" height="300" style="width:240px"></canvas><figcaption class="sub">Oggetto</figcaption></figure>
+   <figure><canvas id="ccd" width="300" height="300" style="width:240px"></canvas><figcaption class="sub">Immagine sul CCD</figcaption></figure></div>
+  <p class="sub" style="text-align:center">Entrambe le viste guardano lungo la direzione della luce, ±30 mm. Una sola lente convergente dà un’immagine capovolta e specchiata (ruotata di 180°); due stadi di immagine la rimettono diritta.</p>
+ </section>
+
+ <section class="card zone z2"><h2>Profondità di fuoco (D.O.F.) e profondità di campo</h2>
+  <div class="formula">D.O.F. = (d × 250 000) / (NA × M) + λ / (2·NA²)  [µm]   ·   Profondità di campo = D.O.F. / M²</div>
+  <div class="g2" style="margin-top:10px">
+   <div><label for="dNA">Apertura numerica NA</label><input type="number" id="dNA" step="any"></div>
+   <div><label for="dL">Lunghezza d’onda λ (nm)</label><input type="number" id="dL" value="550" step="any"></div>
+   <div><label for="dM">Ingrandimento M (×)</label><input type="number" id="dM" value="10" step="any"></div>
+   <div><label for="dW">Risoluzione dell’osservatore d</label><input type="number" id="dW" value="0.0014" step="any"></div></div>
+  <div class="row" style="margin-top:10px">
+   <label class="chk" for="sync" style="margin:0"><input type="checkbox" id="sync" checked> Collega NA e λ al banco</label>
+   <button id="useM">Usa M del banco</button></div>
+  <div class="g2" style="margin-top:12px">
+   <div class="out"><span>D.O.F. (profondità di fuoco)</span><b id="oDoF"></b></div>
+   <div class="out"><span>Profondità di campo</span><b id="oDoFd"></b></div></div>
+  <button class="primary wideBtn" id="addCfg">+ Aggiungi la configurazione alla tabella</button>
+  <div class="tw"><table><thead><tr><th>Ingrandimento</th><th>Apertura numerica</th><th>D.O.F. (µm)</th><th>Profondità di campo (µm)</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+ </section>
+</div></main>
+
+<main class="pg abmod" id="pg-ab">
+ <div class="pghd"><h2>Analisi delle aberrazioni di una lente singola</h2>
+  <p class="sub">Qui studi e correggi una aberrazione alla volta su una lente di prova. Per applicarle invece a tutte le lenti del banco usa il cursore «Aberrazioni delle lenti» nella scheda <b>Banco ottico</b>.</p></div>
+<aside class="card zone z5">
+ <h3 style="margin-top:0">Aberrazione</h3>
+ <select id="ab_m" aria-label="Aberrazione"><option value="sph">Sferica</option><option value="chr">Cromatica assiale</option><option value="coma">Coma</option><option value="ast">Astigmatismo</option><option value="fc">Curvatura di campo</option><option value="dis">Distorsione</option></select>
+ <div class="sub" id="ab_info" style="margin-top:8px"></div>
+ <h3>Lente positiva</h3>
+ <div class="g"><div><label for="ab_f1">f totale (mm)</label><input type="number" id="ab_f1" value="100" min="10" step="any"></div>
+  <div><label for="ab_D">Diametro (mm)</label><input type="number" id="ab_D" value="30" min="2" step="any"></div></div>
+ <label for="ab_g1">Vetro</label><select id="ab_g1"></select>
+ <div class="row"><label for="ab_q1">Forma q (0 biconvessa, 1 piano-convessa)</label><span class="val" id="ab_q1v"></span></div>
+ <input type="range" id="ab_q1" min="-3" max="3" step="0.05" value="0">
+ <button id="ab_bq" style="margin-top:8px">Forma migliore</button>
+ <h3>Diaframma</h3>
+ <div class="row"><label for="ab_ap">Apertura</label><span class="val" id="ab_apv"></span></div>
+ <input type="range" id="ab_ap" min="10" max="100" step="1" value="100">
+ <div class="row"><label for="ab_zs">Posizione (davanti − / dietro + la lente)</label><span class="val" id="ab_zsv"></span></div>
+ <input type="range" id="ab_zs" min="-40" max="40" step="1" value="0">
+ <h3>Campo</h3>
+ <div class="row"><label for="ab_th">Angolo di campo</label><span class="val" id="ab_thv"></span></div>
+ <input type="range" id="ab_th" min="0" max="15" step="0.5" value="5">
+ <h3>Correzione con lente negativa</h3>
+ <label class="chk" for="ab_neg"><input type="checkbox" id="ab_neg"> Aggiungi lente negativa (la focale totale resta invariata)</label>
+ <div id="ab_negbox">
+  <div class="g"><div><label for="ab_f2">f₂ (mm)</label><input type="number" id="ab_f2" value="-200" max="-5" step="any"></div>
+   <div><label for="ab_gap">Distanza (mm)</label><input type="number" id="ab_gap" value="3" min="0" step="any"></div></div>
+  <label for="ab_g2">Vetro</label><select id="ab_g2"></select>
+  <div class="row"><label for="ab_q2">Forma q₂</label><span class="val" id="ab_q2v"></span></div>
+  <input type="range" id="ab_q2" min="-3" max="3" step="0.05" value="0">
+  <div class="btns"><button id="ab_bf2">Ottimizza f₂</button><button id="ab_bac">Doppietto acromatico</button></div></div>
+</aside>
+<div class="col">
+ <section class="card zone z5"><h2>Percorso dei raggi</h2><canvas id="ab_cv" width="1000" height="360"></canvas>
+  <p class="sub" id="ab_fix" style="margin-top:10px"></p></section>
+ <section class="card zone z5"><div class="g2">
+  <div><h3 id="ab_t2" style="margin-top:0">Zoom</h3><canvas id="ab_zm" width="520" height="320"></canvas></div>
+  <div><h3 id="ab_t3" style="margin-top:0">Spot</h3><canvas id="ab_sp" width="320" height="320"></canvas>
+   <div class="row"><label for="ab_dz">Piano di osservazione (δz dal fuoco parassiale)</label><span class="val" id="ab_dzv"></span></div>
+   <input type="range" id="ab_dz" min="-10" max="10" step="0.01" value="0">
+   <button id="ab_bf" style="margin-top:8px">Miglior fuoco</button></div></div></section>
+ <section class="card zone z5"><h2>Risultati</h2><div id="ab_res"></div>
+  <h3>Dipendenza delle aberrazioni di Seidel (dalle slide)</h3>
+  <div class="tw"><table><thead><tr><th>Aberrazione</th><th>Diametro D</th><th>Campo Y</th></tr></thead>
+   <tbody><tr><td>Sferica</td><td>D³</td><td>–</td></tr><tr><td>Coma</td><td>D²</td><td>Y</td></tr>
+   <tr><td>Astigmatismo</td><td>D</td><td>Y²</td></tr><tr><td>Curvatura di campo</td><td>D</td><td>Y²</td></tr>
+   <tr><td>Distorsione</td><td>–</td><td>Y²</td></tr><tr><td>Cromatica assiale</td><td>D</td><td>–</td></tr>
+   <tr><td>Cromatica laterale</td><td>–</td><td>Y</td></tr></tbody></table></div></section>
+</div></main>
+
+<main class="pg one" id="pg-diff"><div class="col">
+<section class="card df zone z3" id="dfCard"><h2>Diffrazione (near-field / far-field)</h2>
+<p class="sub">Diffrazione scalare di un’apertura arbitraria: near-field con angular spectrum (FFT), far-field con trasformata di Fraunhofer; le sorgenti estese sono sommate in modo incoerente. È indipendente dal ray-tracing, ma può leggere λ, aperture e distanze del banco.</p>
+<div class="dfwrap" style="margin-top:14px"><div class="df-ctrl">
+ <div><h3 style="margin-top:0">① Apertura</h3>
+  <label for="df_shape">Forma</label><select id="df_shape"></select>
+  <label for="df_win">Finestra di calcolo (semi-lato, µm)</label><input type="number" id="df_win" value="300" min="10" step="any">
+  <div class="g" data-sh="square rect doubleslit"><div><label for="df_rw">Larghezza (µm)</label><input type="number" id="df_rw" value="100" step="any"></div>
+   <div id="df_rhW"><label for="df_rh">Altezza (µm)</label><input type="number" id="df_rh" value="200" step="any"></div></div>
+  <div data-sh="doubleslit"><label for="df_sep">Separazione tra i centri (µm)</label><input type="number" id="df_sep" value="150" step="any"></div>
+  <div data-sh="circle"><label for="df_r">Raggio (µm)</label><input type="number" id="df_r" value="75" step="any"></div>
+  <div class="g" data-sh="ellipse"><div><label for="df_ea">Semiasse X (µm)</label><input type="number" id="df_ea" value="100" step="any"></div>
+   <div><label for="df_eb">Semiasse Y (µm)</label><input type="number" id="df_eb" value="60" step="any"></div></div>
+  <div data-sh="triangle pentagon hexagon heptagon octagon"><label for="df_pr">Raggio circoscritto (µm)</label><input type="number" id="df_pr" value="90" step="any"></div>
+  <div data-sh="polygon"><label for="df_poly">Vertici (uno per riga: x,y in µm)</label><textarea id="df_poly" rows="5">-80,-40
+80,-40
+80,40
+-80,40</textarea></div>
+  <div data-sh="image"><label for="df_img">Immagine apertura (chiaro = trasparente)</label><input type="file" id="df_img" accept="image/*">
+   <img id="df_prev" alt="" style="display:none;width:60px;height:60px;object-fit:contain;border:1px solid var(--line)"></div>
+  <label>Anteprima apertura (128×128)</label><canvas id="df_ap" width="128" height="128"></canvas></div>
+ <div><h3 style="margin-top:0">② Sorgente</h3>
+  <label for="df_stype">Tipo</label><select id="df_stype"><option value="point">Puntiforme</option><option value="gaussian">Profilo gaussiano</option><option value="file">Da file (X Y Intensità)</option></select>
+  <div data-st="gaussian"><label for="df_w0">Waist gaussiano w₀ (µm)</label><input type="number" id="df_w0" value="60" step="any"></div>
+  <div data-st="file"><label for="df_sfile">File (.txt/.csv, 3 colonne: X Y I, µm)</label><input type="file" id="df_sfile" accept=".txt,.csv,.dat"><div class="sub" id="df_sinfo"></div></div>
+  <div class="g"><div><label for="df_sx">X sorgente (mm)</label><input type="number" id="df_sx" value="0" step="any"></div>
+   <div><label for="df_sy">Y sorgente (mm)</label><input type="number" id="df_sy" value="0" step="any"></div></div>
+  <label for="df_sz">Z sorgente (mm, &gt; 0)</label><input type="number" id="df_sz" value="500" min="0.001" step="any">
+  <label for="df_lam">Lunghezza d’onda (nm)</label><input type="number" id="df_lam" value="633" min="100" max="2000" step="any">
+  <label class="chk" for="df_link"><input type="checkbox" id="df_link"> Collega λ al banco</label></div>
+ <div><h3 style="margin-top:0">③ Schermo di osservazione</h3>
+  <div class="g"><div><label for="df_cx">X schermo (mm)</label><input type="number" id="df_cx" value="0" step="any"></div>
+   <div><label for="df_cy">Y schermo (mm)</label><input type="number" id="df_cy" value="0" step="any"></div></div>
+  <label for="df_cz">Z schermo (mm, &lt; 0)</label><input type="number" id="df_cz" value="-50" max="-0.001" step="any">
+  <label for="df_reg">Regime di propagazione</label><select id="df_reg"><option value="near">Near-field — angular spectrum</option><option value="far" selected>Far-field — Fraunhofer</option></select>
+  <button id="df_imp" class="wideBtn">Importa apertura/fenditura dal banco</button></div>
+ <button class="primary" id="df_run">▶ Esegui simulazione</button></div>
+<div class="dfres"><div class="bad" id="df_err" style="font-size:12px"></div>
+ <div class="g2" style="margin:0 0 6px">
+  <div class="out"><span>Numero di Fresnel <math><msub><mi>N</mi><mi>F</mi></msub><mo>=</mo><mfrac><msup><mi>a</mi><mn>2</mn></msup><mrow><mi>λ</mi><mi>L</mi></mrow></mfrac></math></span><b id="df_nf">—</b></div>
+  <div class="out"><span>Regime (<i>a</i> = semi-dimensione apertura)</span><b id="df_rg">—</b></div></div>
+ <div class="sub"><math><mi>d</mi><mo>=</mo><mfrac><mrow><mn>0.61</mn><mi>λ</mi></mrow><mi>NA</mi></mfrac></math> <span id="df_ray"></span></div>
+ <div class="bad" id="df_warn" style="font-size:12px;margin:6px 0"></div>
+ <h3>Schema del banco di diffrazione</h3><canvas id="df_sch" width="760" height="220"></canvas>
+ <div class="hdr" style="margin-top:14px"><h2 style="font-size:14px">Pattern di intensità sullo schermo</h2>
+  <div class="tools"><button id="df_zi" aria-label="Zoom avanti">＋</button><button id="df_zo" aria-label="Zoom indietro">−</button><button id="df_zf">Adatta</button><button id="df_exp" style="display:none">⬇ Esporta dati (X, Y, I)</button></div></div>
+ <div id="df_ph" class="sub" style="padding:24px 0;text-align:center">Premi «Esegui simulazione» per calcolare il pattern di diffrazione.</div>
+ <div class="df-out" id="df_res" style="display:none;margin-top:8px">
+  <div><canvas id="df_scr" width="512" height="512"></canvas>
+   <div class="sub" id="df_rd" style="margin-top:4px;min-height:2.6em">Rotella = zoom · trascina = sposta · doppio clic = ingrandisci.</div>
+   <label class="chk" for="df_int"><input type="checkbox" id="df_int" checked> Interpola i pixel</label></div>
+  <div class="df-info" id="df_inf"><div class="df-bar"></div>
+   <div class="sub" style="display:flex;justify-content:space-between"><span>0</span><span>Intensità (norm., γ = 0.45)</span><span>1</span></div></div></div>
+</div></div></section></div></main>
+
+<dialog id="vdlg">
+ <div class="dlg-hd"><h2>Verifiche automatiche</h2><button id="vclose" class="hbtn" aria-label="Chiudi">✕</button></div>
+ <div class="dlg-bd">
+  <p class="sub" style="margin-top:0">Eseguite all’avvio: i numeri di riferimento del corso e le leggi dell’ottica dietro a ogni funzione dell’app.</p>
+  <div class="sub" id="vsum" style="margin:8px 0"></div>
+  <div class="vbar">
+   <input type="search" id="vfind" placeholder="Filtra i controlli…" aria-label="Filtra i controlli">
+   <label class="chk" for="vonly" style="margin:0"><input type="checkbox" id="vonly"> Solo quelli falliti</label></div>
+  <div class="tw"><table><thead><tr><th>Controllo</th><th>Atteso</th><th>Ottenuto</th><th></th></tr></thead><tbody id="tests"></tbody></table></div>
+ </div>
+</dialog>
+
+<dialog id="gdlg">
+ <div class="dlg-hd"><h2>Come si usa</h2><button id="gclose" class="hbtn" aria-label="Chiudi">✕</button></div>
+ <div class="dlg-bd">
+  <p style="margin-top:0"><b>Tre schede</b>, in alto:</p>
+  <ul>
+   <li><b>Banco ottico</b> — costruisci il sistema (lenti, diaframmi, reticoli, prismi, polarizzatori, lamine, filtri) e guardi i raggi, l’immagine sul CCD e la profondità di fuoco.</li>
+   <li><b>Aberrazioni</b> — studi una lente di prova aberrazione per aberrazione e provi a correggerla: forma della lente, diaframma, lente negativa, doppietto acromatico.</li>
+   <li><b>Diffrazione</b> — diffrazione scalare di un’apertura qualsiasi, in near-field (angular spectrum) o far-field (Fraunhofer).</li>
+  </ul>
+  <p><b>Per iniziare, in quattro passi</b></p>
+  <ol>
+   <li>Scegli uno <b>scenario rapido</b> in cima alla colonna di sinistra: imposta tutto in un colpo solo.</li>
+   <li>Ritocca oggetto, fascio, mezzo e posizione del CCD nelle sezioni numerate ①–⑥.</li>
+   <li>Leggi i risultati nelle etichette sotto il grafico: ingrandimento, spot RMS, NA, stato di fuoco, polarizzazione.</li>
+   <li>Aggiungi o modifica gli elementi ottici: ogni scheda si apre con un clic e mostra in riga la posizione e i parametri principali.</li>
+  </ol>
+  <p><b>Sul grafico</b>: rotella = zoom (Shift solo x, Alt solo y), trascina = sposta, doppio clic = ingrandisci, «Adatta» ripristina. La scala in centimetri è in alto.</p>
+  <p><b>Il punto interrogativo</b> accanto a un controllo apre una nota di una riga che spiega che cosa cambia.</p>
+  <p><b>Verifiche</b>: il pulsante arancione in alto elenca tutti i controlli di fisica eseguiti all’avvio (focali, immagini, microscopio, polarizzazione, prismi, reticoli, diffrazione, D.O.F.) con atteso e ottenuto.</p>
+  <p class="sub">Tutti i calcoli del banco sono in ottica geometrica: matrici parassiali per le lenti e, quando le aberrazioni sono attive, rifrazione esatta di Snell sulle due superfici. La diffrazione è scalare.</p>
+ </div>
+</dialog>
+
+<div class="foot"><button id="rstEv">Reset totale (banco, aberrazioni, diffrazione, D.O.F.)</button></div>
+<script>
+/* ===== helper condivisi: tabella delle verifiche e aiuti contestuali ===== */
+window.VT=[];                       // [categoria, controllo, atteso, ottenuto, ok]
+window.renderV=function(){const tb=document.getElementById('tests');if(!tb)return;
+ const only=document.getElementById('vonly'),fi=document.getElementById('vfind'),
+  q=((fi&&fi.value)||'').trim().toLowerCase(),gr=new Map();let shown=0;
+ for(const r of VT){if(only&&only.checked&&r[4])continue;
+  if(q&&!(r[0]+' '+r[1]+' '+r[2]+' '+r[3]).toLowerCase().includes(q))continue;
+  if(!gr.has(r[0]))gr.set(r[0],[]);gr.get(r[0]).push(r);shown++}
+ let out='';
+ for(const [cat,rows] of gr){const ko=rows.filter(r=>!r[4]).length;
+  out+=`<tr class="grp"><td colspan="4">${cat} — ${rows.length} controlli${ko?' · '+ko+' falliti':''}</td></tr>`;
+  for(const r of rows)out+=`<tr><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="${r[4]?'ok':'bad'}">${r[4]?'✓':'✗'}</td></tr>`}
+ tb.innerHTML=shown?out:'<tr><td colspan="4">Nessun controllo corrisponde al filtro.</td></tr>';
+ const s=document.getElementById('vsum'),ko=VT.filter(r=>!r[4]).length;
+ if(s)s.innerHTML=`<b>${VT.length-ko}</b> controlli superati su <b>${VT.length}</b> · `+
+  (ko?`<span class="bad">${ko} falliti</span>`:'<span class="ok">nessun errore</span>');
+ window.__vbadge&&window.__vbadge()};
+/* punto interrogativo accanto a un controllo, con nota di una riga */
+window.HLP=function(id,txt){const el=document.getElementById(id);if(!el)return;
+ const lab=document.querySelector('label[for="'+id+'"]')||el.closest('label');if(!lab||lab.querySelector('.hlp'))return;
+ const q=document.createElement('span');q.className='hlp';q.textContent='?';q.setAttribute('role','button');
+ q.tabIndex=0;q.setAttribute('aria-label','Aiuto');
+ const n=document.createElement('span');n.className='hnote';n.hidden=true;n.textContent=txt;
+ const tg=e=>{e.preventDefault();e.stopPropagation();n.hidden=!n.hidden};
+ q.addEventListener('click',tg);q.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')tg(e)});
+ lab.appendChild(q);
+ if(el.type==='checkbox'||el.tagName==='BUTTON'||el.tagName==='SELECT'&&lab.contains(el))lab.after(n);else el.before(n)};
+</script>
+<script>
+const $=id=>document.getElementById(id),PI=Math.PI,rad=x=>x*PI/180,deg=x=>x*180/PI;
+let uid=0;const mk=(t,o)=>({t,id:++uid,x:20,...o});
+const lens0=(o={})=>mk('lens',{x:30,lt:'biconvex',mode:'thin',n:1.5,R1:150,R2:-150,th:8,D:40,...o});
+const preset=(f,n=1.5)=>({lt:'biconvex',mode:'thin',n,R1:2*(n-1)*f,R2:-2*(n-1)*f,th:8,D:40});
+let els=[lens0()],cfgs=[];
+const LAB={lens:'Lente',aperture:'Diaframma',slit:'Fenditura',grating:'Reticolo',prism:'Prisma',polarizer:'Polarizzatore',waveplate:'Lamina',filter:'Filtro'},LT=['biconvex','plano-convex','meniscus-convex','biconcave','plano-concave','meniscus-concave','custom'];
+/* etichette leggibili per i valori dei menu (i valori restano quelli usati dalla fisica) */
+const OPT={biconvex:'Biconvessa','plano-convex':'Piano-convessa','meniscus-convex':'Menisco convergente',biconcave:'Biconcava','plano-concave':'Piano-concava','meniscus-concave':'Menisco divergente',custom:'Personalizzata',thin:'Sottile (ideale)',thick:'Spessa',transmission:'Trasmissione',reflection:'Riflessione',down:'In basso',up:'In alto'};
+const openEls=new Set(); // schede degli elementi lasciate aperte dall’utente
+const esum=e=>{const o=[];
+ if(e.t==='lens'){o.push('f = '+(+fAir(e).toFixed(1))+' mm','Ø'+e.D+' mm');o.push(e.mode==='thick'?'spessa '+e.th+' mm':'sottile')}
+ else if(e.t==='grating')o.push(e.lines+' linee/mm',e.gm==='reflection'?'riflessione':'trasmissione');
+ else if(e.t==='prism')o.push('A = '+e.A+'°','n = '+e.n,'base '+(e.base==='up'?'in alto':'in basso'));
+ else if(e.t==='polarizer')o.push('asse '+e.ang+'°','Ø'+e.D+' mm');
+ else if(e.t==='waveplate')o.push(e.ret+' @ '+e.ang+'°','Ø'+e.D+' mm');
+ else if(e.t==='filter')o.push('T = '+e.T+' %',e.l0>0?e.l0+' nm / FWHM '+e.fw+' nm':'neutro');
+ else o.push('apertura '+e.D+' mm');
+ return o.join(' · ')};
+/* ---------- physics ---------- */
+const REF=550,nl=(e,l)=>e.n+0.0042*(1e6/(l*l)-1e6/(REF*REF)); // n given at 550 nm, Cauchy dispersion
+const pw=(a,b,R)=>R?(b-a)/R:0;
+const thk=e=>e.t==='lens'&&e.mode==='thick'?e.th:0;
+const ST={unpol:[1,0,0,0],H:[1,1,0,0],V:[1,-1,0,0],d45:[1,0,1,0],d135:[1,0,-1,0],R:[1,0,0,1],L:[1,0,0,-1]}; // Stokes (I,Q,U,V); angles from the horizontal (w) axis
+function mueller(e){const th=rad(e.ang||0),c=Math.cos(2*th),s=Math.sin(2*th);
+ if(e.t==='polarizer')return[[.5,.5*c,.5*s,0],[.5*c,.5*c*c,.5*c*s,0],[.5*s,.5*c*s,.5*s*s,0],[0,0,0,0]];
+ const d=rad(e.ret==='λ/2'?180:90),cd=Math.cos(d),sd=Math.sin(d);
+ return[[1,0,0,0],[0,c*c+s*s*cd,c*s*(1-cd),-s*sd],[0,c*s*(1-cd),s*s+c*c*cd,c*sd],[0,s*sd,-c*sd,cd]]}
+const mul=(M,S)=>M.map(r=>r[0]*S[0]+r[1]*S[1]+r[2]*S[2]+r[3]*S[3]);
+const filT=(e,l)=>{let t=Math.max(0,Math.min(100,e.T??100))/100;if(e.l0>0&&e.fw>0)t*=Math.exp(-4*Math.LN2*((l-e.l0)/e.fw)**2);return t};
+function prismOut(e,r,l){const A=rad(e.A)*(e.base==='up'?-1:1),f1=rad(e.rot||0)-Math.asin(Math.min(1,Math.max(-1,nl(e,REF)*Math.sin(A/2)))),f2=f1+A,np=nl(e,l),al=Math.atan(r.u/r.n); // exact Snell at both faces, in the drawing plane
+ const s2=r.n*Math.sin(al-f1)/np;if(Math.abs(s2)>1)return null;const s4=np*Math.sin(Math.asin(s2)-A);if(Math.abs(s4)>1)return null;return f2+Math.asin(s4)} // null = total internal reflection
+function polDesc(S){const I=S[0];if(I<1e-9)return'nessuna luce';const p=Math.hypot(S[1],S[2],S[3])/I;if(p<.02)return'non polarizzata';
+ const lin=Math.hypot(S[1],S[2])/I,pre=p<.98?'parzialmente polarizzata, ':'';
+ if(Math.abs(S[3])/I<.03)return pre+'lineare '+(((.5*Math.atan2(S[2],S[1])*180/Math.PI)%180+180)%180).toFixed(0)+'°';
+ return pre+(lin<.03?'circolare ':'ellittica ')+(S[3]>0?'destra':'sinistra')}
+function LM(e,n1,n2,l){const ng=nl(e,l),t=thk(e),P1=pw(n1,ng,e.R1),P2=pw(ng,n2,e.R2),d=t/ng; // system matrix on (y, n·slope)
+ return{ng,t,P1,P2,B:d,A:1-d*P1,C:-P1-P2*(1-d*P1),D:1-P2*d}}
+const fAir=e=>-1/LM(e,1,1,REF).C;
+function planes(e,n1,n2,l){const m=LM(e,n1,n2,l);return{hF:n1*(m.D-1)/m.C,hB:n2*(1-m.A)/m.C}} // mm from entry / exit vertex
+function setType(e,type){const f0=Math.abs(fAir(e))||150,k=(e.n-1)*f0;e.lt=type;
+ const T={biconvex:[2*k,-2*k],'plano-convex':[k,0],'meniscus-convex':[k/2,k],biconcave:[-2*k,2*k],'plano-concave':[0,k],'meniscus-concave':[k,k/2]}[type];if(T){e.R1=T[0];e.R2=T[1]}}
+function wl2rgb(w){let r=0,g=0,b=0;if(w<440){r=(440-w)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=(510-w)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=(645-w)/65}else r=1;return[r,g,b]}
+function gratOrders(al,phi,l,n,lines,refl){const k=(l/1000)/(n*(1000/lines)),thi=al-phi,o=[];
+ for(let m=-3;m<=3;m++){const s=refl?m*k-Math.sin(thi):Math.sin(thi)+m*k;if(Math.abs(s)>1)continue;const t=Math.asin(s);o.push({m,ao:refl?PI+phi+t:phi+t})}return o}
+const act=P=>P.els.filter(e=>e.x>0&&P.X0+e.x<P.X0+P.det).sort((a,b)=>a.x-b.x);
+const FR=[[0,.14,0,1],[0,.65,.86,1],[0,.5,.46,.6]]; // letter F as rectangles (unit height)
+function fpts(H,st=.05){const o=[];for(let i=0;i*st<=.65+1e-9;i++)for(let j=0;j*st<=1+1e-9;j++){const x=i*st,y=j*st;if(FR.some(([a,b,c,d])=>x>=a-1e-9&&x<=b+1e-9&&y>=c-1e-9&&y<=d+1e-9))o.push([(x-.3)*H,(y-.5)*H])}return o}
+function cone(nr,T){const o=[];for(let i=0;i<nr;i++){const r=Math.sqrt((i+.5)/nr)*T,a=i*2.39996323;o.push([r*Math.cos(a),r*Math.sin(a)])}return o}
+let ABK=1;
+function abCorr(e,r,y,w,l,ng){const tE=Math.max(.5,e.th||8),c1=e.R1?1/e.R1:0,c2=e.R2?1/e.R2:0,S=[{z:0,c:c1,n1:r.n,n2:ng},{z:tE,c:c2,n1:ng,n2:1}],sy=r.u/r.n,sw=r.uw/r.n,nr=Math.hypot(1,sy,sw);
+ let X=w,Y=y,Z=0,a=sw/nr,b=sy/nr,c=1/nr; // exact Snell on both surfaces, minus the paraxial result of the same lens = pure higher-order aberration
+ for(const s of S){let t,nx=0,ny=0,nz=1;if(!s.c)t=(s.z-Z)/c;else{const R=1/s.c,oz=Z-s.z-R,B=X*a+Y*b+oz*c,D=B*B-(X*X+Y*Y+oz*oz-R*R);if(D<0)return null;t=-B-Math.sign(R)*Math.sqrt(D)}
+  X+=a*t;Y+=b*t;Z+=c*t;if(Math.hypot(X,Y)>e.D/2*1.15)return null;if(s.c){nx=X*s.c;ny=Y*s.c;nz=(Z-s.z)*s.c-1}
+  let cs=-(a*nx+b*ny+c*nz);if(cs<0){nx=-nx;ny=-ny;nz=-nz;cs=-cs}const m=s.n1/s.n2,k=1-m*m*(1-cs*cs);if(k<0)return null;const g=m*cs-Math.sqrt(k);a=m*a+g*nx;b=m*b+g*ny;c=m*c+g*nz}
+ const t=(tE-Z)/c;X+=a*t;Y+=b*t;
+ const P1=pw(r.n,ng,e.R1),P2=pw(ng,1,e.R2),u1=r.u-y*P1,v1=r.uw-w*P1,y1=y+u1/ng*tE,w1=w+v1/ng*tE,u2=u1-y1*P2,v2=v1-w1*P2,K=ABK,o=[(Y-y1)*K,(X-w1)*K,(b/c-u2)*K,(a/c-v2)*K];
+ return o.every(isFinite)&&Math.abs(o[0])<20&&Math.abs(o[1])<20&&Math.abs(o[2])<.5&&Math.abs(o[3])<.5?o:null}
+function abErr(P,L){const l=P.lam,old=ABK,F=fan(P,41);ABK=1;const A=F.map(([dy,s])=>trace(P,L,dy,s,l).hits);ABK=0;let s=0,n=0;F.forEach(([dy,sl],i)=>{const B=trace(P,L,dy,sl,l).hits;if(B.length===A[i].length)B.forEach((q,j)=>{if(!q.m){s+=(q.y-A[i][j].y)**2+(q.w-A[i][j].w)**2;n++}})});ABK=old;return n?Math.sqrt(s/n):1e9} // rms of (real − ideal) ray position at the detector
+function bend(e,q,f){const n=e.n,k=2*f*(n-1);e.R1=Math.abs(q+1)<1e-9?0:k/(q+1);e.R2=Math.abs(q-1)<1e-9?0:k/(q-1);const c=fAir(e);if(isFinite(c)&&c){e.R1*=f/c;e.R2*=f/c}}
+function lcls(e){const f=fAir(e),a=e.R1,b=e.R2;return !a||!b?(f>0?'plano-convex':'plano-concave'):a*b<0?(f>0?'biconvex':'biconcave'):(f>0?'meniscus-convex':'meniscus-concave')}
+function bestShapes(){const P=params(),L=act(P),A=L.filter(e=>e.t==='lens'&&!e.relay);if(!A.length)return;for(let pass=0;pass<2;pass++)for(const e of A){const f=fAir(e);if(!isFinite(f)||!f)continue;const R1=e.R1,R2=e.R2;let bq=null,bv=abErr(P,L);for(let i=-12;i<=12;i++){bend(e,i/4,f);const v=abErr(P,L);if(v<bv-1e-9){bv=v;bq=i/4}}if(bq==null){e.R1=R1;e.R2=R2}else bend(e,bq,f);e.lt=lcls(e)}$('msg').textContent='Forma delle lenti ottimizzata (focale invariata).';renderEls();draw()}
+function trace(P,L,y0,s0,l,segs,w0=0,sw0=0){ // x in cm; y, w in mm; u = n·slope (y), uw = n·slope (w)
+ const hits=[],ob=L.find(e=>e.t==='lens'),n0=ob?P.nMed:1,xd=P.X0+P.det;
+ let rays=[{x:P.X0,y:y0,w:w0,u:n0*s0,uw:n0*sw0,n:n0,m:0,S:ST[P.sp]||ST.unpol}];
+ const Y=(r,x)=>r.y+r.u/r.n*(x-r.x)*10,Wd=(r,x)=>r.w+r.uw/r.n*(x-r.x)*10;
+ for(const e of L){const xe=P.X0+e.x,t=thk(e),xi=xe-t/20,xo=xe+t/20,nx=[];
+  for(const r of rays){const push=(x1,y1,x2,y2,m)=>segs&&segs.push({x1,y1,x2,y2,m,l,I:r.S[0]});
+   if(e.t==='lens'){const y=Y(r,xi),w=Wd(r,xi),hf=e.D/2;push(r.x,r.y,xi,y,r.m);if(Math.hypot(y,w)>hf)continue;
+    const M=LM(e,r.n,1,l),u1=r.u-y*M.P1,v1=r.uw-w*M.P1,y1=y+u1/M.ng*t,w1=w+v1/M.ng*t;push(xi,y,xo,y1,r.m);if(Math.hypot(y1,w1)>hf)continue;
+    const ab=ABK?abCorr(e,r,y,w,l,M.ng):null;nx.push({x:xo,y:y1+(ab?ab[0]:0),w:w1+(ab?ab[1]:0),u:u1-y1*M.P2+(ab?ab[2]:0),uw:v1-w1*M.P2+(ab?ab[3]:0),n:1,m:r.m,S:r.S})}
+   else if(e.t==='grating'){const y=Y(r,xe),w=Wd(r,xe);push(r.x,r.y,xe,y,r.m);const refl=e.gm==='reflection';
+    for(const o of gratOrders(Math.atan(r.u/r.n),rad(e.phi||0),l,r.n,e.lines,refl)){const m=r.m+(o.m?1:0);
+     if(Math.cos(o.ao)>1e-9)nx.push({x:xe,y,w,u:r.n*Math.tan(o.ao),uw:r.uw,n:r.n,m,S:r.S});
+     else push(xe,y,0,y+Math.tan(o.ao)*(0-xe)*10,1)}} // in-plane approximation for out-of-plane rays; reflected order drawn back
+   else if(e.t==='prism'){const y=Y(r,xe),w=Wd(r,xe);push(r.x,r.y,xe,y,r.m);if(Math.abs(y)>=e.D/2||Math.abs(w)>=e.D/2)continue;const ao=prismOut(e,r,l);if(ao===null)continue;
+    nx.push({x:xe,y,w,u:Math.tan(ao),uw:r.uw*Math.cos(Math.atan(r.u/r.n))/Math.cos(ao),n:1,m:r.m,S:r.S})}
+   else if(e.t==='polarizer'||e.t==='waveplate'||e.t==='filter'){const y=Y(r,xe),w=Wd(r,xe);push(r.x,r.y,xe,y,r.m);if(Math.hypot(y,w)>=e.D/2)continue;
+    const S=e.t==='filter'?r.S.map(v=>v*filT(e,l)):mul(mueller(e),r.S);if(S[0]<1e-9)continue;nx.push({x:xe,y,w,u:r.u,uw:r.uw,n:r.n,m:r.m,S})}
+   else{const y=Y(r,xe),w=Wd(r,xe);push(r.x,r.y,xe,y,r.m);if((e.t==='slit'?Math.abs(y):Math.hypot(y,w))>=e.D/2)continue;nx.push({x:xe,y,w,u:r.u,uw:r.uw,n:r.n,m:r.m,S:r.S})}}
+  rays=nx.length>4000?nx.slice(0,4000):nx}
+ for(const r of rays){const y=Y(r,xd);segs&&segs.push({x1:r.x,y1:r.y,x2:xd,y2:y,m:r.m,l,I:r.S[0]});hits.push({y,w:Wd(r,xd),m:r.m,I:r.S[0],S:r.S})}
+ return{hits,rays}}
+function fan(P,nr){const A=rad(P.ang),HB=P.line?P.H/2:5,o=[];
+ for(let i=0;i<nr;i++){const f=nr>1?2*i/(nr-1)-1:0;
+  o.push(P.char==='div'?[0,Math.tan(A*f)]:P.char==='col'?[f*HB,Math.tan(A)]:[f*HB,-f*Math.tan(A)])}return o}
+const pts=(P,n)=>P.char==='div'&&P.line?Array.from({length:n},(_,i)=>P.H*(i/(n-1)-.5)):[0];
+const lams=P=>P.white?[450,550,650]:[P.lam];
+function spot(P,l){const L=act(P),h=[];for(const [dy,s] of fan(P,61))for(const q of trace(P,L,dy,s,l).hits)if(!q.m)h.push(q.y);
+ if(h.length<2)return NaN;const m=h.reduce((a,b)=>a+b)/h.length;return Math.sqrt(h.reduce((a,b)=>a+(b-m)**2,0)/h.length)}
+function objInfo(P){const ob=act(P).find(e=>e.t==='lens');if(!ob)return null;const dist=ob.x*10-thk(ob)/2,th=Math.atan(ob.D/2/dist);return{ob,dist,th,NA:P.nMed*Math.sin(th)}}
+function benchM(P){const o=objInfo(P);if(!o)return NaN;const r=trace(P,act(P),1,-1/o.dist,REF).hits.find(q=>!q.m);return r?r.y:NaN}
+function relayBuild(P,ft=200,gap=15,oc=false){ // infinity-corrected microscope: 1st lens = objective, sample on its front focal plane
+ const ob=act(P).find(e=>e.t==='lens'&&!e.relay);if(!ob)return null;
+ const m=LM(ob,P.nMed,1,REF);if(!(m.C<-1e-12))return null; // objective must be converging
+ const d=-P.nMed/m.C-planes(ob,P.nMed,1,REF).hF,x=(d+thk(ob)/2)/10; // sample -> 1st vertex distance (mm) for an image at infinity
+ if(!(x>0))return null;ob.x=x;ob.inf=true;ob.name='Obiettivo';
+ const xt=ob.x+thk(ob)/20+gap,xp=xt+ft/10,R={ob,t:mk('lens',{...preset(ft),x:xt,name:'Lente di tubo',relay:'tube'}),det:xp};
+ if(oc){const fo=25,fe=17,xc=xp+fo/10,o=mk('lens',{...preset(fo),D:20,x:xc,name:'Oculare',relay:'oc'}), // primary image on the ocular front focal plane
+  q=trace({...P,det:1e4},[ob,R.t,o],1,-1/(ob.x*10-thk(ob)/2),REF).rays[0],ep=q?q.x+(-q.y/q.u)/10-P.X0:NaN, // exit pupil: chief ray crosses the axis
+  xe=ep>xc+.2&&ep<xc+60?ep:xc+2;R.o=o;R.e=mk('lens',{...preset(fe),D:4,x:xe,name:'Occhio',relay:'eye'});R.det=xe+fe/10}
+ return R}
+function bundleSlopes(P,L,yo,l,col){const xo=P.X0+col.x+thk(col)/20,o=[];
+ for(const [dy,s] of fan(P,21)){const sg=[];trace(P,L,yo+dy,s,l,sg);for(const g of sg)if(!g.m&&Math.abs(g.x1-xo)<1e-9&&g.x2>g.x1)o.push((g.y2-g.y1)/((g.x2-g.x1)*10))}return o}
+const dofCalc=(NA,l,M,d)=>{const D=d*250000/(NA*M)+l*1e-3/(2*NA*NA);return{D,Dd:D/(M*M)}};
+/* ---------- UI state ---------- */
+const params=()=>({X0:+$('x0').value||0,det:+$('det').value||1,nMed:+$('n').value,char:$('char').value,ang:+$('ang').value,line:$('obj').value!=='pt',F:$('obj').value==='F',H:+$('oh').value||0,lam:+$('lam').value||550,white:$('ill').value==='white',sp:$('spol').value,els});
+function renderEls(){const box=$('els'),dt=+$('det').value||1e9;box.innerHTML='';
+ if(!els.length){box.innerHTML='<div class="empty">Nessun elemento sul banco: aggiungine uno con i pulsanti qui sotto.</div>';return}
+ els.forEach((e,i)=>{const d=document.createElement('details');d.className='el';d.open=openEls.has(e.id);
+  const num=(k,l)=>`<div><label>${l}</label><input type="number" step="any" data-k="${k}" value="${e[k]}" aria-label="${l}"></div>`;
+  const sel=(k,l,o)=>`<div><label>${l}</label><select data-s="${k}" aria-label="${l}">${o.map(v=>`<option value="${v}"${e[k]===v?' selected':''}>${OPT[v]||v}</option>`).join('')}</select></div>`;
+  let b=num('x','Posizione (cm)');
+  if(e.t==='lens')b+=sel('lt','Tipo di lente',LT)+sel('mode','Modello',['thin','thick'])+num('n','Indice n (550 nm)')+num('D','Diametro (mm)')+num('R1','R1 (mm, 0 = piana)')+num('R2','R2 (mm, 0 = piana)')+(e.mode==='thick'?num('th','Spessore (mm)'):'')+`<div><label>f in aria (mm)</label><input type="number" step="any" data-f value="${+fAir(e).toFixed(2)}" aria-label="Focale in aria (mm)"></div>`;
+  else if(e.t==='grating')b+=sel('gm','Modo',['transmission','reflection'])+num('lines','Linee/mm')+num('phi','Angolo della normale (°)');
+  else if(e.t==='prism')b+=num('A','Angolo al vertice (°)')+sel('base','Base',['down','up'])+num('rot','Rotazione (°, 0 = deviazione minima a 550 nm)')+num('n','Indice n (550 nm)')+num('D','Altezza (mm)');
+  else if(e.t==='polarizer')b+=num('ang','Asse di trasmissione (° dall’orizzontale)')+num('D','Apertura Ø (mm)');
+  else if(e.t==='waveplate')b+=sel('ret','Ritardo',['λ/4','λ/2'])+num('ang','Asse veloce (° dall’orizzontale)')+num('D','Apertura Ø (mm)');
+  else if(e.t==='filter')b+=num('T','Trasmissione (%)')+num('l0','Centro passa-banda (nm, 0 = spento)')+num('fw','FWHM (nm)')+num('D','Apertura Ø (mm)');
+  else b+=num('D',e.t==='slit'?'Apertura (mm, 0 = chiusa)':'Apertura Ø (mm, 0 = chiusa)');
+  const off=!(e.x>0&&e.x<dt);
+  d.innerHTML=`<summary><span class="eln">${e.name||LAB[e.t]+' #'+(i+1)}</span><span class="elsum">${esum(e)}</span>`+
+   `<span class="elx">${e.x} cm</span><span class="elbadge">${off?'<span class="badge" title="Fuori dal percorso ottico: posizione ≤ 0 oppure oltre il CCD">fuori percorso</span>':''}</span>`+
+   `<span class="acts"><button class="dup" title="Duplica" aria-label="Duplica">⧉</button><button class="del" title="Elimina" aria-label="Elimina">✕</button></span></summary><div class="g">${b}</div>`;
+  d.addEventListener('toggle',()=>{d.open?openEls.add(e.id):openEls.delete(e.id)});
+  const stop=f=>ev=>{ev.preventDefault();ev.stopPropagation();f()};
+  d.querySelector('.del').onclick=stop(()=>{els.splice(i,1);openEls.delete(e.id);renderEls();draw()});
+  d.querySelector('.dup').onclick=stop(()=>{const c={...e,id:++uid,x:+(e.x+5).toFixed(2)};delete c.relay;delete c.inf;delete c.name;
+   els.splice(i+1,0,c);openEls.add(c.id);renderEls();draw()});
+  const upd=()=>{const f=d.querySelector('[data-f]');if(f)f.value=+fAir(e).toFixed(2);
+   d.querySelector('.elsum').textContent=esum(e);d.querySelector('.elx').textContent=e.x+' cm';
+   const o=!(e.x>0&&e.x<(+$('det').value||1e9));d.querySelector('.elbadge').innerHTML=o?'<span class="badge">fuori percorso</span>':''};
+  d.querySelectorAll('input[data-k]').forEach(inp=>inp.oninput=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;e[inp.dataset.k]=v;
+   if(['R1','R2'].includes(inp.dataset.k))e.lt='custom';upd();draw()});
+  d.querySelectorAll('select').forEach(s=>s.onchange=()=>{e[s.dataset.s]=s.value;if(s.dataset.s==='lt')setType(e,s.value);renderEls();draw()});
+  const f=d.querySelector('[data-f]');if(f)f.oninput=()=>{const v=Math.abs(parseFloat(f.value)),c=Math.abs(fAir(e));if(!(v>0)||!c)return;e.R1*=v/c;e.R2*=v/c;
+   d.querySelector('[data-k=R1]').value=+e.R1.toFixed(2);d.querySelector('[data-k=R2]').value=+e.R2.toFixed(2);d.querySelector('.elsum').textContent=esum(e);draw()};
+  box.appendChild(d)})}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const t=b.dataset.add;
+ const E=mk(t,{lens:{x:40,lt:'biconvex',mode:'thin',n:1.5,R1:150,R2:-150,th:8,D:40},aperture:{x:20,D:20},slit:{x:20,D:5},grating:{x:20,gm:'transmission',lines:300,phi:0},prism:{x:20,A:30,base:'down',rot:0,n:1.5,D:30},polarizer:{x:20,ang:0,D:30},waveplate:{x:20,ret:'λ/4',ang:45,D:30},filter:{x:20,T:50,l0:0,fw:40,D:30}}[t]);els.push(E);openEls.add(E.id);renderEls();draw()});
+$('relay').onclick=()=>{els=els.filter(e=>!e.relay);const P=params();P.els=els;const r=relayBuild(P,200,15,$('ocChk').checked);
+ if(!r){$('msg').textContent='Microscopio non montato: la prima lente (obiettivo) deve essere convergente.';renderEls();draw();return}
+ els.push(r.t);if(r.o)els.push(r.o,r.e);$('det').value=+r.det.toFixed(2);renderEls();draw()};
+$('med').onchange=()=>{$('n').value=$('med').value;draw()};
+$('char').onchange=()=>{$('ang').value=$('char').value==='col'?0:12;draw()};
+$('abk').oninput=()=>{ABK=+$('abk').value;$('abkV').textContent=ABK.toFixed(1);draw()};$('abOpt').onclick=bestShapes;
+['ang','n','det','oh','x0','lam','ill','obj'].forEach(i=>$(i).oninput=draw);$('ill').onchange=draw;$('obj').onchange=draw;
+/* ---------- drawing ---------- */
+function microCalc(P){const tu=P.els.find(e=>e.relay==='tube'),oc=P.els.find(e=>e.relay==='oc'),oi=objInfo(P);
+ if(!(tu&&oi&&oi.ob.inf))return null;
+ const ob=oi.ob,fob=-1/LM(ob,P.nMed,1,REF).C,ft=fAir(tu),Mob=-ft/fob,Mobt=benchM({...P,det:tu.x+ft/10}),R={fob,ft,Mob,Mobt};
+ if(oc){const fo=fAir(oc),P2={...P,det:oc.x+.1},r=trace(P2,act(P2),1,-1/oi.dist,REF).rays[0];R.Moc=250/fo;R.Mtf=Mob*R.Moc;R.Mt=r?-r.u*250:NaN;R.Moct=R.Mt/Mobt;R.P2=P2;R.oc=oc}
+ return R}
+function micro(P){const _a=ABK;ABK=0;let R;try{R=microCalc(P)}finally{ABK=_a}window._Mm=null;if(!R){$('micro').style.display='none';return}
+ const f=v=>isNaN(v)?'–':(v<0?'−':'+')+Math.abs(v).toFixed(2)+'×',ok=(a,b)=>Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(a))?'<td class="ok">✓</td>':'<td class="bad">✗</td>';
+ const rw=[['Obiettivo (1ª lente) M<sub>ob</sub> = −f<sub>t</sub>/f<sub>ob</sub>',R.Mob,R.Mobt]];
+ if(R.oc){rw.push(['Oculare M<sub>oc</sub> = 250 mm / f<sub>oc</sub>',R.Moc,R.Moct],['M totale = M<sub>ob</sub>·M<sub>oc</sub>',R.Mtf,R.Mt]);window._Mm=Math.abs(R.Mt)}
+ $('microT').innerHTML='<thead><tr><th>Verifica del microscopio</th><th>Formula</th><th>Tracciamento</th><th></th></tr></thead><tbody>'+rw.map(([n,a,b])=>`<tr><td>${n}</td><td>${f(a)}</td><td>${f(b)}</td>${ok(a,b)}</tr>`).join('')+'</tbody>';
+ $('micro').style.display=''}
+const view={zx:1,zy:1,ox:0,oy:0};
+function zoomAt(kx,ky,mx,my){const cv=$('cv'),W=cv.width,H=cv.height,zx=Math.min(300,Math.max(.3,view.zx*kx)),zy=Math.min(300,Math.max(.3,view.zy*ky));kx=zx/view.zx;ky=zy/view.zy;
+ view.ox=mx-W/2-(mx-W/2-view.ox)*kx;view.oy=my-H/2-(my-H/2-view.oy)*ky;view.zx=zx;view.zy=zy;draw(true)}
+function draw(fast){fast=fast===true;
+ const P=params(),L=act(P),cv=$('cv'),c=cv.getContext('2d'),W=cv.width,H=cv.height,cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink').trim(),mut=cs.getPropertyValue('--mut').trim();
+ const xd=P.X0+P.det,xmin=Math.min(0,P.X0),xmax=Math.max(xd*1.03,xmin+1),px0=x=>40+(x-xmin)/(xmax-xmin)*(W-80),px=x=>W/2+(px0(x)-W/2)*view.zx+view.ox;
+ const ymax=Math.max(40,...L.filter(e=>e.t==='lens').map(e=>e.D*.58)),py0=y=>H/2-y/ymax*(H/2-22),py=y=>H/2+(py0(y)-H/2)*view.zy+view.oy;
+ c.clearRect(0,0,W,H);c.font='12px sans-serif';
+ const oi=objInfo(P);$('naTop').textContent=oi?oi.NA.toFixed(2):'–';$('naSub').textContent=oi?`n = ${P.nMed.toFixed(3)} · θ = ${deg(oi.th).toFixed(1)}°`:'nessuna lente';
+ $('nV').textContent=P.nMed.toFixed(3);$('angV').textContent=P.ang+'°';$('angL').textContent=P.char==='col'?'Angolo di inclinazione':P.char==='conv'?'Semiangolo di convergenza':'Semiangolo di divergenza';$('lamW').style.display=P.white?'none':'';
+ if(oi&&P.nMed>1.0005){c.fillStyle='rgba(70,130,255,.13)';c.fillRect(px(P.X0),34,px(P.X0+oi.dist/10)-px(P.X0),H-46);c.fillStyle=mut;c.textAlign='left';c.fillText('n = '+P.nMed.toFixed(3),px(P.X0)+6,46)}
+ const col=L.find(e=>e.inf),tu=L.find(e=>e.relay==='tube');
+ if(col&&tu){c.fillStyle='rgba(150,150,150,.13)';c.fillRect(px(P.X0+col.x),34,px(P.X0+tu.x)-px(P.X0+col.x),H-46);c.fillStyle=mut;c.textAlign='center';c.fillText('spazio ∞ (raggi paralleli)',(px(P.X0+col.x)+px(P.X0+tu.x))/2,46)}
+ if(tu){const xp=P.X0+tu.x+fAir(tu)/10;c.strokeStyle=mut;c.setLineDash([1,3]);c.beginPath();c.moveTo(px(xp),34);c.lineTo(px(xp),H-12);c.stroke();c.fillStyle=mut;c.textAlign='center';c.fillText('Piano immagine primario',px(xp),H-32)}
+ c.strokeStyle=mut;c.setLineDash([4,4]);c.beginPath();c.moveTo(px(xmin),py(0));c.lineTo(px(xmax),py(0));c.stroke();c.setLineDash([]);
+ /* righello in centimetri lungo il bordo superiore */
+ {const vis=(xmax-xmin)/view.zx,st=[.1,.2,.5,1,2,5,10,20,50,100,200,500].find(s=>vis/s<=13)||1000;
+  c.save();c.strokeStyle=mut;c.fillStyle=mut;c.lineWidth=1;c.globalAlpha=.75;c.textAlign='center';c.beginPath();
+  for(let k=Math.ceil(xmin/st);k*st<=xmax+1e-9;k++){const X=px(k*st);if(X<30||X>W-12)continue;
+   c.moveTo(X,23);c.lineTo(X,29);c.fillText(+(k*st).toFixed(3),X,18)}
+  c.stroke();c.textAlign='left';c.fillText('cm',6,18);c.restore()}
+ let spread=null;const ls=lams(P);c.lineWidth=1;
+ for(const l of ls){const rgb=wl2rgb(l).map(v=>Math.round(v*215+30)).join(',');
+  for(const yo of pts(P,5)){for(const [dy,s] of fan(P,21)){const sg=[];trace(P,L,yo+dy,s,l,sg);
+    for(const g of sg){c.strokeStyle=`rgb(${rgb})`;c.globalAlpha=(g.m?.55:.85)*(.15+.85*Math.min(1,g.I));c.setLineDash(g.m?[5,4]:[]);c.beginPath();c.moveTo(px(g.x1),py(g.y1));c.lineTo(px(g.x2),py(g.y2));c.stroke()}}
+   if(col&&l===ls[0]){const sl=bundleSlopes(P,L,yo,l,col);if(sl.length){const sp=Math.max(...sl)-Math.min(...sl);spread=Math.max(spread||0,sp)}}}}
+ c.globalAlpha=1;c.setLineDash([]);
+ let li=0;for(const e of L){const x=px(P.X0+e.x),t=thk(e);c.strokeStyle=ink;c.fillStyle=ink;c.lineWidth=2;
+  if(e.t==='lens'){const top=py(e.D/2),bot=py(-e.D/2),w=Math.max(6,(px(P.X0+e.x+t/20)-px(P.X0+e.x-t/20))/2),neg=fAir(e)<0;c.beginPath();
+   if(!neg)c.ellipse(x,py(0),w,(bot-top)/2,0,0,7);else{c.moveTo(x-w,top);c.quadraticCurveTo(x+1,py(0),x-w,bot);c.lineTo(x+w,bot);c.quadraticCurveTo(x-1,py(0),x+w,top);c.closePath()}
+   c.globalAlpha=.15;c.fill();c.globalAlpha=1;c.stroke();
+   if(t>0){const pl=planes(e,e===L.find(q=>q.t==='lens')?P.nMed:1,1,REF),xh=P.X0+e.x-t/20+pl.hF/10,xh2=P.X0+e.x+t/20+pl.hB/10;
+    c.strokeStyle='#1aa39a';c.lineWidth=1;c.setLineDash([3,3]);for(const [xx,tx] of[[xh,'H'],[xh2,'H′']]){c.beginPath();c.moveTo(px(xx),top);c.lineTo(px(xx),bot);c.stroke();c.fillStyle='#1aa39a';c.textAlign='center';c.fillText(tx,px(xx),top-4)}c.setLineDash([])}}
+  else if(e.t==='grating'){c.setLineDash([2,3]);c.beginPath();c.moveTo(x,32);c.lineTo(x,H-10);c.stroke();c.setLineDash([])}
+  else if(e.t==='prism'){const top=py(e.D/2),bot=py(-e.D/2),hw=Math.max(8,px(P.X0+e.x+e.D*Math.tan(rad(e.A)/2)/10)-x),up=e.base==='up';c.beginPath();c.moveTo(x,up?bot:top);c.lineTo(x-hw,up?top:bot);c.lineTo(x+hw,up?top:bot);c.closePath();c.globalAlpha=.18;c.fill();c.globalAlpha=1;c.stroke()}
+  else if(e.t==='polarizer'||e.t==='waveplate'||e.t==='filter'){const top=py(e.D/2),bot=py(-e.D/2),cc=e.t==='polarizer'?'#e8a33d':e.t==='waveplate'?'#9b6bd6':(e.l0>0?'rgb('+wl2rgb(e.l0).map(v=>Math.round(v*215+30)).join(',')+')':'#888');
+   c.fillStyle=cc;c.globalAlpha=.4;c.fillRect(x-4,top,8,bot-top);c.globalAlpha=1;c.strokeStyle=cc;c.lineWidth=2;c.strokeRect(x-4,top,8,bot-top);
+   if(e.t!=='filter'){const a=rad(e.ang||0);c.lineWidth=1.5;c.beginPath();c.moveTo(x-3*Math.cos(a),py(0)+3*Math.sin(a));c.lineTo(x+3*Math.cos(a),py(0)-3*Math.sin(a));c.stroke()}}
+  else{const h=e.D/2;c.lineWidth=4;c.beginPath();c.moveTo(x,32);c.lineTo(x,py(h));c.moveTo(x,py(-h));c.lineTo(x,H-10);c.stroke()}
+  c.fillStyle=mut;c.textAlign='center';c.fillText((e.name||LAB[e.t])+(e.t==='polarizer'?' '+e.ang+'°':e.t==='waveplate'?' '+e.ret+' @'+e.ang+'°':e.t==='filter'?(e.l0>0?' '+e.l0+'nm':' T'+e.T+'%'):'')+(e.relay?'':' '+e.x+'cm'),x,H-4-(li++%2)*14)}
+ c.strokeStyle=ink;c.lineWidth=3;c.beginPath();if(P.line){c.moveTo(px(P.X0),py(-P.H/2));c.lineTo(px(P.X0),py(P.H/2))}else{c.arc(px(P.X0),py(0),3,0,7)}c.stroke();if(P.F){c.fillStyle=ink;c.font='bold 20px sans-serif';c.textAlign='right';c.fillText('F',px(P.X0)-6,py(P.H/2)+4);c.font='12px sans-serif'}
+ c.fillStyle=cs.getPropertyValue('--th').trim();c.fillRect(px(xd)-4,py(30),8,py(-30)-py(30));
+ c.fillStyle=mut;c.textAlign='left';c.fillText('Oggetto',px(P.X0)-4,H-4);c.textAlign='right';c.fillText('CCD',px(xd)+6,H-4);
+ const M=benchM(P),rms=spot(P,ls[0]);
+ const CH=[],chip=(k,v,cl,t)=>CH.push(`<span class="chip${cl?' '+cl:''}"${t?' title="'+t+'"':''}><span>${k}</span><b>${v}</b></span>`);
+ if(oi){chip('Ingrandimento M',isNaN(M)?'–':(M<0?'−':'+')+Math.abs(M).toFixed(2)+'× · '+(M<0?'capovolta':'diritta'));
+  const _a=ABK;ABK=0;const rms0=spot(P,ls[0]);ABK=_a;
+  const st=isNaN(rms)?'–':rms<.02?'a fuoco':(rms0<.02?'allargato dalle aberrazioni':'fuori fuoco');
+  chip('Spot RMS sul CCD',(isNaN(rms)?'–':(rms*1000).toFixed(1)+' µm')+' · '+st,isNaN(rms)?'':rms<.02?'ok':'bad',
+   isNaN(rms0)?'':'Con lenti ideali lo spot sarebbe '+(rms0*1000).toFixed(1)+' µm');
+  chip('NA obiettivo',oi.NA.toFixed(3));
+  if(ABK>0)chip('Aberrazioni lenti',ABK.toFixed(1)+'×','','Cursore «Aberrazioni delle lenti», sezione ⑤: 0 = lenti ideali.');
+ }else chip('Lenti','nessuna lente sul banco');
+ if(spread!==null)chip('Divergenza dopo il collimatore',(spread*1000).toFixed(3)+' mrad',spread*1000<1e-6?'ok':'');
+ if(L.some(e=>['polarizer','waveplate','filter'].includes(e.t))||(P.sp&&P.sp!=='unpol')){const q=trace(P,L,0,0,ls[0]).hits[0];
+  if(q)chip('Raggio assiale sul CCD','I = '+q.S[0].toFixed(3)+' · '+polDesc(q.S),q.S[0]>1e-9?'':'bad');else chip('Raggio assiale sul CCD','nessuna luce arriva al CCD','bad')}
+ $('chips').innerHTML=CH.join('');
+ window._M=M;if(!fast){objview(P);ccd(P,L);dof();micro(P)}}
+function blur(a,S,r){const t=new Float32Array(S*S),o=new Float32Array(S*S);
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){let v=0;for(let d=-r;d<=r;d++){const q=i+d;if(q>=0&&q<S)v+=a[j*S+q]}t[j*S+i]=v}
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){let v=0;for(let d=-r;d<=r;d++){const q=j+d;if(q>=0&&q<S)v+=t[q*S+i]}o[j*S+i]=v}return o}
+function objview(P){const g=$('obv').getContext('2d'),S=300,k=S/60,Yv=y=>(30-y)*k;g.fillStyle='#000';g.fillRect(0,0,S,S);g.fillStyle='#fff';
+ if(P.F){for(const [a,b,c,d] of FR)g.fillRect(((a-.3)*P.H+30)*k,Yv((d-.5)*P.H),(b-a)*P.H*k,(d-c)*P.H*k)}
+ else if(P.line)g.fillRect(S/2-40,Yv(P.H/2),80,P.H*k);else{g.beginPath();g.arc(S/2,S/2,3,0,7);g.fill()}}
+function ccd(P,L){const cc=$('ccd'),g=cc.getContext('2d'),S=300,B=[0,1,2].map(()=>new Float32Array(S*S)),H1=[0,1,2].map(()=>new Float32Array(S));
+ const put=(w,y,rgb)=>{const i=Math.round((w+30)/60*(S-1)),j=Math.round((30-y)/60*(S-1));if(i>=0&&i<S&&j>=0&&j<S)for(let k=0;k<3;k++)B[k][j*S+i]+=rgb[k]};
+ const T=Math.tan(rad(P.ang)),rnd=(()=>{let a=12345;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})();
+ for(const l of lams(P)){const rgb=P.white?wl2rgb(l):[1,1,1];
+  if(P.F){for(const [w0,y0] of fpts(P.H)){
+    if(P.char==='div'){const rot=rnd()*6.2832;for(let i=0;i<48;i++){const r=Math.sqrt((i+rnd())/48)*T,a=i*2.39996323+rot;for(const q of trace(P,L,y0,r*Math.cos(a),l,null,w0,r*Math.sin(a)).hits)put(q.w,q.y,rgb.map(v=>v*q.I))}}
+    else{const a=P.H/2||1,sy=P.char==='col'?T:-y0*T/a,sw=P.char==='col'?0:-w0*T/a;for(const q of trace(P,L,y0,sy,l,null,w0,sw).hits)put(q.w,q.y,rgb.map(v=>v*q.I))}}}
+  else for(const yo of pts(P,21))for(const [dy,s] of fan(P,61))for(const q of trace(P,L,yo+dy,s,l).hits){const j=Math.round((30-q.y)/60*(S-1));if(j>=0&&j<S)for(let k=0;k<3;k++)H1[k][j]+=rgb[k]*q.I}}
+ if(P.F){let rs=spot(P,lams(P)[0]);if(isNaN(rs))rs=0;const r=Math.min(8,Math.max(1,Math.round(rs*5/6)));for(let k=0;k<3;k++)B[k]=blur(B[k],S,r)}
+ else for(let k=0;k<3;k++)for(let j=0;j<S;j++){let v=0;for(let d=-2;d<=2;d++)v+=H1[k][j+d]||0;for(let i=S/2-40;i<S/2+40;i++)B[k][j*S+i]=v}
+ const mx=Math.max(1e-9,...B.map(a=>a.reduce((m,v)=>v>m?v:m,0))),im=g.createImageData(S,S);
+ for(let n=0;n<S*S;n++){for(let k=0;k<3;k++)im.data[4*n+k]=Math.round(255*Math.pow(B[k][n]/mx,.6));im.data[4*n+3]=255}
+ g.putImageData(im,0,0)}
+function dof(){const P=params();if($('sync').checked){const o=objInfo(P);if(o)$('dNA').value=+o.NA.toFixed(6);$('dL').value=P.lam}
+ const NA=+$('dNA').value,l=+$('dL').value,M=+$('dM').value,d=+$('dW').value;
+ if(!(NA>0&&M>0&&l>0)){$('oDoF').textContent=$('oDoFd').textContent='–';return null}
+ const r=dofCalc(NA,l,M,d);$('oDoF').textContent=r.D.toFixed(2)+' µm';$('oDoFd').textContent=r.Dd.toFixed(2)+' µm';return{M,NA,...r}}
+['dNA','dL','dM','dW'].forEach(i=>$(i).oninput=()=>{if(i==='dNA'||i==='dL')$('sync').checked=false;dof()});$('sync').onchange=draw;
+$('useM').onclick=()=>{const m=window._Mm!=null?window._Mm:Math.abs(window._M);if(!isNaN(m)){$('dM').value=+m.toFixed(3);dof()}};
+$('addCfg').onclick=()=>{const r=dof();if(!r)return;cfgs.push(r);rt()};
+function rt(){$('tb').innerHTML=cfgs.map((r,i)=>`<tr><td><b>${r.M.toFixed(1)}×</b></td><td>${r.NA.toFixed(2)}</td><td>${r.D.toFixed(2)}</td><td>${r.Dd.toFixed(2)}</td><td><button class="del" data-i="${i}" aria-label="Remove row">✕</button></td></tr>`).join('');
+ document.querySelectorAll('#tb .del').forEach(b=>b.onclick=()=>{cfgs.splice(+b.dataset.i,1);rt()})}
+/* ---------- self-tests ---------- */
+function tests(){const _a=ABK;ABK=0;try{return tests0()}finally{ABK=_a}}
+function tests0(){const T=[];let CAT='Profondità di fuoco';const add=(n,e,g,ok)=>T.push([CAT,n,e,g,ok]),near=(a,b,t)=>Math.abs(a-b)<=t;
+ const P0=()=>({X0:0,det:60,nMed:1,char:'div',ang:12,line:true,H:10,lam:550,white:false,els:[lens0()]});
+ let r=dofCalc(0.066519,550,10,0.0014);add('D.O.F. con NA 0.0665, M 10, λ 550 nm, d 0.0014','588.32 µm',r.D.toFixed(2)+' µm',near(r.D,588.32,.1));add('Profondità di campo nello stesso caso','5.88 µm',r.Dd.toFixed(2)+' µm',near(r.Dd,5.88,.01));
+ r=dofCalc(0.9,550,1000,0.0014);add('D.O.F. con NA 0.90, M 1000, λ 550 nm, d 0.0014','0.73 µm',r.D.toFixed(3)+' µm',near(r.D,0.73,.01));
+ r=dofCalc(0.9,550,1000,0.0041);add('Stesso caso con d = 0.0041 (come scritto nell’appunto): per 0.73 µm serve d = 0.0014','1.48 µm',r.D.toFixed(3)+' µm',near(r.D,1.478,.01));
+ CAT='Lenti singole'; let o=objInfo(P0());add('NA dalla geometria: lente Ø40 mm a 30 cm in aria','0.0665 (θ = 3.8°)',o.NA.toFixed(4)+` (θ = ${deg(o.th).toFixed(1)}°)`,near(o.NA,.0665,1e-4));
+ add('Biconvessa n 1.5, R = ±150 mm: f','150 mm',fAir(lens0()).toFixed(2)+' mm',near(fAir(lens0()),150,.01));
+ let e=lens0({R1:75,R2:0});add('Piano-convessa R1 = 75 mm: f','150 mm',fAir(e).toFixed(2)+' mm',near(fAir(e),150,.01));
+ e=lens0({R1:-150,R2:150});add('Biconcava R = ∓150 mm: f (divergente)','−150 mm',fAir(e).toFixed(2)+' mm',near(fAir(e),-150,.01));
+ e=lens0({lt:'meniscus-concave'});setType(e,'meniscus-concave');add('Il menisco concavo conserva |f| ed è divergente','−150 mm',fAir(e).toFixed(2)+' mm',near(fAir(e),-150,.01));
+ e=lens0({R1:100,R2:-100,mode:'thick',th:10});let pl=planes(e,1,1,REF);
+ add('Lente spessa n 1.5, R = ±100, t = 10: f','101.69 mm',fAir(e).toFixed(2)+' mm',near(fAir(e),101.69,.01));
+ add('Piani principali H (dal vertice 1), H′ (dal vertice 2)','+3.39 mm, −3.39 mm',pl.hF.toFixed(2)+' mm, '+pl.hB.toFixed(2)+' mm',near(pl.hF,3.39,.01)&&near(pl.hB,-3.39,.01));
+ CAT='Formazione dell’immagine'; let P=P0();add('Lente sottile: p = 30 cm, f = 150 mm, CCD a 60 cm: spot','≈ 0 µm',(spot(P,550)*1000).toExponential(1)+' µm',spot(P,550)<1e-6);
+ add('Ingrandimento trasversale della stessa immagine','−1.00×',benchM(P).toFixed(2)+'×',near(benchM(P),-1,1e-6));
+ CAT='Immersione'; P=P0();P.nMed=1.333;const s2=spot(P,550),f2=-1/LM(P.els[0],1.333,1,REF).C;
+ add('Immersione n = 1.333: cambia la focale dell’obiettivo','224.9 mm (era 150)',f2.toFixed(1)+' mm',near(f2,224.9,.5));
+ add('…e il fuoco sul CCD: la sfocatura cresce','spot > 1 mm',s2.toFixed(2)+' mm',s2>1);
+ P=P0();P.nMed=1.515;add('La NA cresce con n (stessa geometria)','0.101',objInfo(P).NA.toFixed(3),near(objInfo(P).NA,.101,.001));
+ CAT='Microscopio all’infinito'; P=P0();const rb=relayBuild(P);P.els.push(rb.t);P.det=rb.det;const L=act(P),sl=bundleSlopes(P,L,0,550,rb.ob);
+ add('Obiettivo all’infinito: campione sul piano focale anteriore (x = f = 15 cm), pendenza massima dei raggi dopo di esso','0 mrad',(Math.max(...sl.map(Math.abs))*1000).toExponential(1)+' mrad',sl.length>0&&Math.max(...sl.map(Math.abs))<1e-9);
+ add('Obiettivo all’infinito: CCD a fuoco sul piano focale della lente di tubo','spot ≈ 0 µm',(spot(P,550)*1000).toExponential(1)+' µm',spot(P,550)<1e-6);
+ P=P0();P.nMed=1.333;P.els[0].mode='thick';P.els[0].th=10;P.els[0].R1=100;P.els[0].R2=-100;const rbi=relayBuild(P);P.els.push(rbi.t);P.det=rbi.det;const sli=bundleSlopes(P,act(P),0,550,rbi.ob);
+ add('Obiettivo spesso in acqua (n 1.333): campione sul piano focale anteriore, fascio ancora parallelo','0 mrad',(Math.max(...sli.map(Math.abs))*1000).toExponential(1)+' mrad',sli.length>0&&Math.max(...sli.map(Math.abs))<1e-9);
+ CAT='Reticoli'; let g=gratOrders(0,0,550,1,500,false).find(q=>q.m===1);add('Reticolo in trasmissione 500 l/mm, 550 nm, incidenza normale: m = 1','15.96°',deg(g.ao).toFixed(2)+'°',near(deg(g.ao),15.96,.01));
+ g=gratOrders(0,rad(10),550,1,500,true).find(q=>q.m===0);add('Reticolo in riflessione inclinato di 10°: ordine zero (specchio)','200° (riflesso indietro, scostato di 2φ)',(deg(g.ao)%360).toFixed(2)+'°',near(deg(g.ao)%360,200,.01));
+ CAT='Robustezza numerica'; P=P0();P.els=[mk('grating',{x:10,gm:'transmission',lines:100,phi:0}),mk('grating',{x:20,gm:'transmission',lines:100,phi:0}),mk('grating',{x:30,gm:'transmission',lines:100,phi:0})];
+ const t0=performance.now(),hh=trace(P,act(P),0,0,550).hits;add('Tre reticoli in serie: nessuna ricorsione infinita','termina, numero finito di raggi',hh.length+' raggi in '+Math.round(performance.now()-t0)+' ms',hh.length>0&&hh.length<5000);
+ P=P0();P.els[0].D=0;add('Apertura o lente con apertura 0: blocca tutti i raggi','0 raggi arrivano al CCD',trace(P,act(P),0,0.05,550).hits.length+' raggi',trace(P,act(P),0,0.05,550).hits.length===0);
+ CAT='Formazione dell’immagine'; const img=(P,w0,y0)=>{const L=act(P),h=cone(12,.02).flatMap(([sy,sw])=>trace(P,L,y0,sy,550,null,w0,sw).hits);return{w:h.reduce((a,q)=>a+q.w,0)/h.length,y:h.reduce((a,q)=>a+q.y,0)/h.length}};
+ P=P0();let im=img(P,3,2);add('Punto della lettera F (3 mm a destra, 2 mm in alto), una lente, M = −1','(−3, −2) mm: capovolta e specchiata',`(${im.w.toFixed(2)}, ${im.y.toFixed(2)}) mm`,near(im.w,-3,1e-6)&&near(im.y,-2,1e-6));
+ P=P0();P.els.push(lens0({x:90}));P.det=120;im=img(P,3,2);add('Due stadi di immagine (f 150 mm a 30 e 90 cm): M = +1','(3, 2) mm: diritta',`(${im.w.toFixed(2)}, ${im.y.toFixed(2)}) mm`,near(im.w,3,1e-6)&&near(im.y,2,1e-6));
+ P=P0();P.det=70;add('CCD 10 cm oltre il piano immagine: sfocatura','RMS spot > 1 mm',spot(P,550).toFixed(2)+' mm',spot(P,550)>1);
+ CAT='Microscopio: ingrandimenti'; P=P0();const rb2=relayBuild(P,200,15,true);P.els.push(rb2.t,rb2.o,rb2.e);P.det=rb2.det;const mc=microCalc(P);
+ add('Obiettivo: M_ob = −f_t/f_ob = −200/150','−1.33× (formula = tracciamento)',`${mc.Mob.toFixed(2)}× / ${mc.Mobt.toFixed(2)}×`,near(mc.Mob,-4/3,1e-9)&&near(mc.Mobt,-4/3,1e-6));
+ add('Oculare: M = 250 mm / f_oc = 250/25','10.00× (formula = tracciamento)',`${mc.Moc.toFixed(2)}× / ${mc.Moct.toFixed(2)}×`,near(mc.Moc,10,1e-9)&&near(mc.Moct,10,1e-6));
+ add('Microscopio, M totale = M_ob·M_oc (dimensione angolare rispetto a 250 mm)','−13.33× (formula = tracciamento)',`${mc.Mtf.toFixed(2)}× / ${mc.Mt.toFixed(2)}×`,near(mc.Mtf,-40/3,1e-9)&&near(mc.Mt,-40/3,1e-6));
+ const sl2=bundleSlopes(mc.P2,act(mc.P2),1,550,mc.oc);add('Il fascio che esce dall’oculare è parallelo (occhio rilassato)','divergenza 0 mrad',((Math.max(...sl2)-Math.min(...sl2))*1000).toExponential(1)+' mrad',sl2.length>0&&Math.max(...sl2)-Math.min(...sl2)<1e-9);
+ add('Cristallino sulla pupilla d’uscita: retina (CCD) a fuoco','spot ≈ 0 µm',(spot(P,550)*1000).toExponential(1)+' µm',spot(P,550)<1e-6);
+ CAT='Polarizzazione'; const pq=(sp,els2,l=550)=>{const Q={...P0(),sp,els:els2,det:60};return trace(Q,act(Q),0,0,l).hits[0]},E=(t,o)=>mk(t,{x:10,D:30,...o});
+ let q=pq('unpol',[E('polarizer',{ang:30})]);add('Luce non polarizzata attraverso un polarizzatore','I = 0.500',`I = ${q.S[0].toFixed(3)}`,near(q.S[0],.5,1e-12));
+ q=pq('H',[E('polarizer',{ang:60})]);add('Legge di Malus: luce orizzontale, polarizzatore a 60° (cos²60°)','I = 0.250, lineare 60°',`I = ${q.S[0].toFixed(3)}, ${polDesc(q.S)}`,near(q.S[0],.25,1e-12)&&polDesc(q.S)==='lineare 60°');
+ q=pq('H',[E('polarizer',{ang:0}),E('polarizer',{ang:90,x:20})]);add('Polarizzatori incrociati (0° e 90°): estinzione del fascio','nessuna luce sul CCD',q?'arriva luce!':'nessuna luce sul CCD',!q);
+ q=pq('H',[E('polarizer',{ang:0}),E('polarizer',{ang:45,x:20}),E('polarizer',{ang:90,x:30})]);add('Un polarizzatore a 45° fra due incrociati fa ripassare la luce (cos²45°·cos²45°)','I = 0.250',`I = ${q?q.S[0].toFixed(3):'0'}`,!!q&&near(q.S[0],.25,1e-12));
+ q=pq('H',[E('waveplate',{ret:'λ/4',ang:45})]);add('Lamina λ/4 a 45° su luce orizzontale','circolare, I = 1',`${polDesc(q.S)}, I = ${q.S[0].toFixed(3)}`,/circolare/.test(polDesc(q.S))&&near(q.S[0],1,1e-12));
+ q=pq('H',[E('waveplate',{ret:'λ/2',ang:22.5})]);add('Lamina λ/2 a 22.5°: ruota di 45° la luce orizzontale','lineare 45°',polDesc(q.S),polDesc(q.S)==='lineare 45°');
+ q=pq('R',[E('polarizer',{ang:30})]);add('Luce circolare su un polarizzatore: metà intensità a qualunque angolo','I = 0.500, lineare 30°',`I = ${q.S[0].toFixed(3)}, ${polDesc(q.S)}`,near(q.S[0],.5,1e-12));
+ q=pq('R',[E('waveplate',{ret:'λ/4',ang:45}),E('polarizer',{ang:90,x:20})]);add('Luce circolare → lamina λ/4 a 45° → polarizzatore verticale: diventa lineare e passa tutta','I = 1.000',`I = ${q?q.S[0].toFixed(3):'0'}`,!!q&&near(q.S[0],1,1e-12));
+ q=pq('unpol',[E('filter',{T:40})]);add('Filtro a densità neutra T = 40 %','I = 0.400',`I = ${q.S[0].toFixed(3)}`,near(q.S[0],.4,1e-12));
+ q=pq('unpol',[E('filter',{T:100,l0:650,fw:40})],450);add('Passa-banda 650 nm / 40 nm: blocca la luce a 450 nm','I ≈ 0',q?`I = ${q.S[0].toExponential(1)}`:'bloccata',!q||q.S[0]<1e-9);
+ CAT='Prismi'; const dev=(A,l,base='down',rot=0)=>{const Q={...P0(),els:[E('prism',{A,n:1.5,base,rot})],det:60};const r=trace(Q,act(Q),0,0,l).rays[0];return r?deg(Math.atan(r.u)):NaN};
+ const dmin=2*deg(Math.asin(1.5*Math.sin(rad(30))))-60;add('Prisma A = 60°, n = 1.5, simmetrico: deviazione minima 2·asin(n·sin(A/2)) − A (base in basso → il raggio devia in basso)',`−${dmin.toFixed(2)}°`,`${dev(60,550).toFixed(2)}°`,near(dev(60,550),-dmin,1e-9));
+ add('Prisma sottile A = 5°: deviazione ≈ (n − 1)·A','−2.50°',`${dev(5,550).toFixed(2)}°`,near(dev(5,550),-2.5,.02));
+ add('Dispersione del prisma: il blu (450 nm) devia più del rosso (650 nm)','|δ450| > |δ650|',`${Math.abs(dev(60,450)).toFixed(2)}° > ${Math.abs(dev(60,650)).toFixed(2)}°`,Math.abs(dev(60,450))>Math.abs(dev(60,650)));
+ add('Prisma con la base in alto: devia dalla parte opposta','segno opposto',`${dev(60,550,'up').toFixed(2)}°`,near(dev(60,550,'up'),-dev(60,550),1e-9));
+ add('Prisma A = 90°, n = 1.5: riflessione totale interna sulla faccia d’uscita','nessun raggio esce',Number.isNaN(dev(90,550))?'nessun raggio esce':'esce un raggio',Number.isNaN(dev(90,550)))
+ add('Ruotando il prisma fuori dalla deviazione minima (±10°) la deviazione aumenta','|δ| > 37.18°',`${Math.abs(dev(60,550,'down',10)).toFixed(2)}° / ${Math.abs(dev(60,550,'down',-10)).toFixed(2)}°`,Math.abs(dev(60,550,'down',10))>dmin&&Math.abs(dev(60,550,'down',-10))>dmin);
+
+ VT.push(...T);renderV()}
+const DEF={spol:'unpol',obj:'line',oh:10,x0:0,ill:'mono',lam:550,char:'div',ang:12,med:'1',n:1,det:60,dM:10,dW:0.0014};
+function resetLenses(){els=[lens0()];$('det').value=60;$('msg').textContent='';openEls.clear();renderEls();draw()}
+function resetAll(){$('abk').value=1;$('abkV').textContent='1.0';ABK=1;Object.assign(view,{zx:1,zy:1,ox:0,oy:0});$('ocChk').checked=true;for(const k in DEF)$(k).value=DEF[k];$('sync').checked=true;$('scen').value='';$('scenNote').textContent='Scegli uno scenario per impostare oggetto, elementi e CCD in un colpo solo, poi ritocca i parametri qui sotto.';cfgs=[];rt();resetLenses()}
+const cvE=$('cv'),cpos=e=>{const r=cvE.getBoundingClientRect(),k=cvE.width/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
+cvE.addEventListener('wheel',e=>{e.preventDefault();const [mx,my]=cpos(e),k=(e.deltaY||e.deltaX)<0?1.2:1/1.2;zoomAt(e.altKey?1:k,e.shiftKey?1:k,mx,my)},{passive:false});
+const ptrs=new Map();let pd=0;
+cvE.onpointerdown=e=>{ptrs.set(e.pointerId,cpos(e));cvE.setPointerCapture(e.pointerId);pd=0};
+cvE.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;const p=cpos(e),o=ptrs.get(e.pointerId);ptrs.set(e.pointerId,p);
+ if(ptrs.size===1){view.ox+=p[0]-o[0];view.oy+=p[1]-o[1];draw(true)}
+ else{const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd>0&&d>0)zoomAt(d/pd,d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d}};
+cvE.onpointerup=cvE.onpointercancel=e=>{ptrs.delete(e.pointerId);pd=0};
+cvE.ondblclick=e=>{const [mx,my]=cpos(e);zoomAt(2,2,mx,my)};
+$('zin').onclick=()=>zoomAt(1.5,1.5,cvE.width/2,cvE.height/2);$('zout').onclick=()=>zoomAt(1/1.5,1/1.5,cvE.width/2,cvE.height/2);
+$('zfit').onclick=()=>{Object.assign(view,{zx:1,zy:1,ox:0,oy:0});draw(true)};
+$('rstL').onclick=resetLenses;$('rstA').onclick=resetAll;
+
+/* ---------- scenari rapidi ---------- */
+const SET=o=>{for(const k in o)$(k).value=o[k]};
+const BASE={obj:'line',oh:10,x0:0,ill:'mono',lam:550,spol:'unpol',char:'div',ang:12,med:'1',n:1,det:60};
+const setAbk=v=>{$('abk').value=v;$('abkV').textContent=(+v).toFixed(1);ABK=+v};
+const SCEN={
+ single:['Una lente f = 150 mm con l’oggetto a 30 cm: immagine reale, capovolta, M = −1 sul CCD a 60 cm (1/p + 1/q = 1/f). Lenti ideali: alza il cursore della sezione ⑤ per vedere che cosa aggiungono le aberrazioni.',
+  ()=>{SET(BASE);setAbk(0);els=[lens0()]}],
+ two:['Due lenti f = 150 mm (a 30 e 90 cm) con la lettera F: il secondo stadio raddrizza l’immagine, M = +1. Confronta le viste Oggetto e CCD.',
+  ()=>{SET({...BASE,obj:'F',oh:14,det:120});setAbk(0);els=[lens0(),lens0({x:90})]}],
+ micro:['Microscopio corretto all’infinito: obiettivo, spazio a raggi paralleli, lente di tubo e oculare con l’occhio sulla pupilla d’uscita. La tabella sotto il grafico confronta le formule con il tracciamento.',
+  ()=>{SET({...BASE,oh:0.4,ang:20});setAbk(0);els=[lens0()];$('ocChk').checked=true;$('relay').click()}],
+ immersion:['Stesso microscopio con olio (n = 1.515) fra campione e obiettivo: la NA sale, cambia la potenza della prima superficie e le lenti vengono riposizionate.',
+  ()=>{SET({...BASE,oh:0.4,ang:20,med:'1.515',n:1.515});setAbk(0);els=[lens0()];$('ocChk').checked=true;$('relay').click()}],
+ tele:['Telescopio kepleriano: fascio collimato (stella all’infinito), obiettivo f = 200 mm e oculare f = 50 mm separati da f₁ + f₂, con l’occhio sulla pupilla d’uscita. Ingrandimento angolare f₁/f₂ = 4×.',
+  ()=>{SET({...BASE,char:'col',ang:0,oh:12,det:52.95});setAbk(0);
+   els=[lens0({...preset(200),x:20,name:'Obiettivo'}),lens0({...preset(50),x:45,D:20,name:'Oculare'}),lens0({...preset(17),x:51.25,D:8,name:'Occhio'})]}],
+ prism:['Prisma sottile (A = 5°) in luce bianca: la deviazione vale circa (n − 1)·A = 2.5° e i colori si separano appena. Aumenta l’angolo al vertice nella scheda dell’elemento per far crescere deviazione e dispersione (poi usa zoom e trascinamento per seguire il fascio).',
+  ()=>{SET({...BASE,char:'col',ang:0,oh:6,ill:'white',det:60});setAbk(0);els=[mk('prism',{x:20,A:5,base:'down',rot:0,n:1.5,D:30})]}],
+ grating:['Reticolo da 300 linee/mm in luce bianca: gli ordini diffratti (tratteggiati) vengono focalizzati dalla lente in spettri ben separati, blu verso l’interno e rosso verso l’esterno.',
+  ()=>{SET({...BASE,char:'col',ang:0,oh:4,ill:'white',det:50});setAbk(0);els=[mk('grating',{x:20,gm:'transmission',lines:300,phi:0}),lens0({x:35})]}],
+ pol:['Polarizzatori incrociati (0° e 90°) con una lamina λ/4 a 45° in mezzo: da soli i due polarizzatori spengono il fascio, con la lamina torna metà intensità. Leggi intensità e stato di polarizzazione nelle etichette sotto il grafico.',
+  ()=>{SET({...BASE,char:'col',ang:0,oh:8,spol:'H',det:60});setAbk(0);
+   els=[mk('polarizer',{x:10,ang:0,D:30}),mk('waveplate',{x:20,ret:'λ/4',ang:45,D:30}),mk('polarizer',{x:30,ang:90,D:30})]}],
+ ab:['Lente molto aperta (Ø 60 mm, f = 100 mm, f/1.7) illuminata da un fascio collimato che la riempie tutta: con le aberrazioni reali lo spot nel fuoco è enorme. Prova «Ottimizza la forma delle lenti» qui sotto (la piega verso la piano-convessa, che è la forma migliore per coniugato infinito) e poi aggiungi un diaframma davanti alla lente e chiudilo.',
+  ()=>{SET({...BASE,oh:60,char:'col',ang:0,det:30});setAbk(1);els=[lens0({...preset(100),x:20,D:60})]}]};
+$('scen').onchange=()=>{const s=SCEN[$('scen').value];if(!s)return;
+ Object.assign(view,{zx:1,zy:1,ox:0,oy:0});openEls.clear();$('msg').textContent='';
+ s[1]();$('scenNote').textContent=s[0];renderEls();draw()};
+$('elSort').onclick=()=>{els.sort((a,b)=>a.x-b.x);renderEls();draw()};
+/* ---------- aiuti contestuali del banco ---------- */
+HLP('scen','Imposta in un colpo solo oggetto, elementi e CCD di una configurazione tipica. Da lì puoi cambiare qualunque parametro.');
+HLP('obj','Segmento = oggetto esteso verticale; puntiforme = una sola sorgente sull’asse; lettera F = oggetto 2D, utile per vedere se l’immagine è capovolta o specchiata.');
+HLP('oh','Altezza totale dell’oggetto (il segmento va da −Y/2 a +Y/2).');
+HLP('x0','Posizione dell’oggetto sull’asse ottico; le posizioni degli elementi si contano da qui.');
+HLP('ill','Luce bianca traccia 450, 550 e 650 nm insieme: serve a vedere la dispersione e l’aberrazione cromatica.');
+HLP('lam','Lunghezza d’onda del tracciamento monocromatico; entra anche nel reticolo, nei filtri e nella D.O.F.');
+HLP('spol','Stato di polarizzazione di partenza, in formalismo di Stokes. Si combina con polarizzatori e lamine di ritardo (matrici di Mueller).');
+HLP('char','Divergente = sorgente che si apre; collimato = raggi paralleli (oggetto all’infinito); convergente = fascio che converge.');
+HLP('ang','Apertura del fascio tracciato: più è grande, più raggi periferici entrano nelle lenti e più si vedono le aberrazioni.');
+HLP('med','Mezzo fra campione e obiettivo. Olio e acqua aumentano la NA e cambiano la potenza della prima superficie.');
+HLP('n','Indice del mezzo di immersione. NA = n·sin θ.');
+HLP('det','Distanza del rivelatore dall’oggetto. Spostalo per vedere la messa a fuoco cambiare: lo spot RMS è il criterio.');
+HLP('abk','Vale per tutte le lenti del banco: 0 = ideali, 1 = reali, oltre 1 amplifica l’effetto per renderlo visibile.');
+$('abOpt').title='Per ogni lente sceglie la curvatura con meno aberrazione, a focale invariata.';
+$('elSort').title='Riordina l’elenco secondo la posizione sull’asse (non cambia la fisica).';
+window.__redrawBench=()=>draw();
+renderEls();draw();try{tests()}catch(err){VT.push(['Errore','Esecuzione dei controlli del banco','nessun errore',err.message,false]);renderV()}
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),M=Math,PI=M.PI,V=id=>+$(id).value;
+const GL={bk7:[1.5168,64.2,'BK7 (crown)'],c60:[1.5,60,'Crown V=60'],f40:[1.6,40,'Flint V=40'],f2:[1.62,36.4,'F2 (flint)'],sf10:[1.728,28.4,'SF10 (flint)'],caf2:[1.4338,95,'Fluorite CaF₂']};
+const opts=Object.entries(GL).map(([k,v])=>`<option value="${k}">${v[2]}</option>`).join('');$('ab_g1').innerHTML=opts;$('ab_g2').innerHTML=opts;$('ab_g2').value='f2';
+const COL=['#3b5bff','#1fae4b','#e03a2f'];
+const INFO={
+sph:['Sferica: i raggi della parte esterna della lente focalizzano più vicino dei parassiali (F′ₕ prima di F′₀). Esiste anche per una sorgente sull’asse.','diaframma più chiuso (raggi vicini all’asse); forma della lente (q): «Forma migliore» la cerca; lente negativa, che ha aberrazione di segno opposto (prova «Ottimizza f₂»).'],
+chr:['Cromatica assiale: n(λ) cambia con la lunghezza d’onda, quindi le λ corte focalizzano prima delle lunghe. δf = f/V.','doppietto acromatico crown (positiva) + flint (negativa): 1/f₁ = (1/f)·V_c/(V_c−V_f), 1/f₂ = −(1/f)·V_f/(V_c−V_f). Il pulsante lo imposta con BK7+F2. Prova anche la fluorite (V≈95): dispersione molto bassa.'],
+coma:['Coma: punti fuori asse con raggi paralleli inclinati; l’ingrandimento cambia con l’apertura e il punto diventa una cometa.','diaframma più chiuso; forma q; posizione del diaframma (la coma dipende da dove sta lo stop).'],
+ast:['Astigmatismo: fuori asse i raggi meridiani e sagittali hanno fuochi diversi, il punto diventa linea o ellisse. Muovi il piano di osservazione: linea tangenziale → cerchio di minima confusione → linea sagittale.','il cerchio di minima confusione è il compromesso migliore («Miglior fuoco»). Prova anche diaframma, forma q e lente negativa e guarda come cambia la differenza astigmatica.'],
+fc:['Curvatura di campo: centro e bordo vengono messi a fuoco su una superficie curva (Petzval), non sul piano.','una lente negativa riduce la somma di Petzval Σ1/(n·f). Il diaframma sposta le superfici tangenziale e sagittale ma non la curvatura di Petzval.'],
+dis:['Distorsione: dipende dalla posizione del diaframma rispetto alla lente, non dalla sua apertura. Barilotto = ingrandimento che cala verso il bordo; cuscinetto = cresce.','sposta il diaframma: davanti alla lente dà barilotto, dietro dà cuscinetto; vicino alla lente la distorsione quasi sparisce.']};
+const nl=(g,l)=>{const[n,v]=GL[g],B=(n-1)/v/(1/486.1**2-1/656.3**2);return n+B*(1/(l*l)-1/587.6**2)};
+const P0=()=>({m:$('ab_m').value,f1:V('ab_f1'),D:V('ab_D'),g1:$('ab_g1').value,q:V('ab_q1'),ap:V('ab_ap')/100,zs:V('ab_zs'),th:V('ab_th')*PI/180,neg:$('ab_neg').checked,f2:V('ab_f2'),q2:V('ab_q2'),gap:V('ab_gap'),g2:$('ab_g2').value,dz:V('ab_dz')});
+const P=()=>{const p=P0();if(p.neg){p.F=p.f1;let f1=1/(1/p.F-1/p.f2);for(let i=0;i<5;i++){p.f1=f1;const S=sys(p,550),z=zF(p,S),e=z==null?0:fE(p,S);if(!(e>0)||!isFinite(e))break;f1*=p.F/e}p.f1=f1}return p}; // with a negative lens, f1 is solved so the total focal length stays f
+const sys=(p,l)=>{const S=[];let z=0;const add=(f,q,g)=>{const n=nl(g,l),k=2*f*(nl(g,550)-1);S.push({z,c:(q+1)/k,n1:1,n2:n});z+=3;S.push({z,c:(q-1)/k,n1:n,n2:1})};add(p.f1,p.q,p.g1);if(p.neg){z+=p.gap;add(p.f2,p.q2,p.g2)}return S};
+function tr(S,r,Dl){let[x,y,z,a,b,c]=r;const pts=[[x,y,z]];for(const s of S){let t,nx,ny,nz;if(!s.c){t=(s.z-z)/c;nx=ny=0;nz=1}else{const R=1/s.c,oz=z-s.z-R,B=x*a+y*b+oz*c,D=B*B-(x*x+y*y+oz*oz-R*R);if(D<0)return null;t=-B-M.sign(R)*M.sqrt(D)}
+x+=a*t;y+=b*t;z+=c*t;if(x*x+y*y>Dl*Dl*1.3)return null;if(s.c){nx=x*s.c;ny=y*s.c;nz=(z-s.z)*s.c-1}
+let cs=-(a*nx+b*ny+c*nz);if(cs<0){nx=-nx;ny=-ny;nz=-nz;cs=-cs}const m=s.n1/s.n2,k=1-m*m*(1-cs*cs);if(k<0)return null;const g=m*cs-M.sqrt(k);a=m*a+g*nx;b=m*b+g*ny;c=m*c+g*nz;pts.push([x,y,z])}return{pts,r:[x,y,z,a,b,c]}}
+const ray=(p,xs,ys,th)=>{const dy=M.sin(th),dz=M.cos(th),z0=M.min(-15,p.zs-5),s=(p.zs-z0)/dz;return[xs,ys-dy*s,z0,0,dy,dz]};
+const zF=(p,S)=>{const r=tr(S,ray(p,0,.01,0),p.D/2);if(!r||M.abs(r.r[4])<1e-12)return null;const q=r.r;return q[2]+q[5]*(-q[1]/q[4])};
+const fE=(p,S)=>{const q=tr(S,ray(p,0,.01,0),p.D/2).r;return -.01/(q[4]/q[5])};
+const hit=(r,z)=>{const q=r.r,t=(z-q[2])/q[5];return[q[0]+q[3]*t,q[1]+q[4]*t]};
+const zy=r=>r.pts.map(q=>[q[2],q[1]]),ext=(r,z)=>zy(r).concat([[z,hit(r,z)[1]]]);
+const pupil=a=>{const o=[[0,0]];for(let k=1;k<=7;k++)for(let i=0;i<6*k;i++){const t=2*PI*i/(6*k);o.push([a*k/7*M.cos(t),a*k/7*M.sin(t)])}return o};
+const spot=(p,S,th,col)=>{const o=[];for(const[u,v]of pupil(p.ap*p.D/2)){const r=tr(S,ray(p,u,v,th),p.D/2);if(r){r.col=col;o.push(r)}}return o};
+const tInt=(r1,r2)=>{const[,y1,z1,,b1,c1]=r1.r,[,y2,z2,,b2,c2]=r2.r,d=c2*b1-c1*b2;if(!d)return null;const t=(-(z2-z1)*b2+c2*(y2-y1))/d;return[z1+c1*t,y1+b1*t]};
+const sInt=r=>{const q=r.r,t=-q[0]/q[3];return[q[2]+q[5]*t,q[1]+q[4]*t]};
+const foc=(p,S,th,a)=>{const d=a*.05,Dl=p.D/2,r1=tr(S,ray(p,0,d,th),Dl),r2=tr(S,ray(p,0,-d,th),Dl),r3=tr(S,ray(p,d,0,th),Dl);if(!r1||!r2||!r3)return null;const t=tInt(r1,r2);return t&&{t,s:sInt(r3)}};
+const rms=(rs,z)=>{const h=rs.map(r=>hit(r,z)),mx=h.reduce((s,v)=>s+v[0],0)/h.length,my=h.reduce((s,v)=>s+v[1],0)/h.length;return M.sqrt(h.reduce((s,v)=>s+(v[0]-mx)**2+(v[1]-my)**2,0)/h.length)};
+const bestZ=(rs,za,zb)=>{let bz=za,bv=1e9;for(let k=0;k<=120;k++){const z=za+(zb-za)*k/120,v=rms(rs,z);if(v<bv){bv=v;bz=z}}const s=(zb-za)/120,c0=bz;for(let k=-20;k<=20;k++){const z=c0+s*k/20,v=rms(rs,z);if(v<bv){bv=v;bz=z}}return[bz,bv]};
+function plot(cv,w,eq,fn){const c=cv.getContext('2d'),W=cv.width,H=cv.height,cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink').trim()||'#222',mut=cs.getPropertyValue('--mut').trim()||'#888';c.clearRect(0,0,W,H);let sx=W/(w.z1-w.z0),sy=H/(w.y1-w.y0);if(eq)sx=sy=M.min(sx,sy);const zm=(w.z0+w.z1)/2,ym=(w.y0+w.y1)/2;c.save();c.beginPath();c.rect(0,0,W,H);c.clip();fn(c,z=>W/2+(z-zm)*sx,y=>H/2-(y-ym)*sy,ink,mut);c.restore()}
+const line=(c,X,Y,pts,col,lw,dash)=>{c.beginPath();pts.forEach((q,i)=>c[i?'lineTo':'moveTo'](X(q[0]),Y(q[1])));c.strokeStyle=col;c.lineWidth=lw||1;c.setLineDash(dash||[]);c.stroke();c.setLineDash([])};
+const sag=(s,h)=>s.c?s.z+(1-M.sqrt(M.max(0,1-(s.c*h)**2)))/s.c:s.z;
+function lens(c,X,Y,S,Dl,ink){for(let i=0;i<S.length;i+=2){const A=S[i],B=S[i+1],u=[],d=[];for(let k=0;k<=24;k++){const h=-Dl+2*Dl*k/24;u.push([sag(A,h),h]);d.push([sag(B,h),h])}c.beginPath();u.forEach((q,k)=>c[k?'lineTo':'moveTo'](X(q[0]),Y(q[1])));d.reverse().forEach(q=>c.lineTo(X(q[0]),Y(q[1])));c.closePath();c.fillStyle='rgba(110,150,220,.18)';c.fill();c.strokeStyle=ink;c.lineWidth=1.2;c.stroke()}}
+let last={bz:0,zp:0};
+function upd(){
+const p=P(),m=p.m,S=sys(p,550),a=p.ap*p.D/2,Dl=p.D/2,res=$('ab_res');
+$('ab_q1v').textContent=p.q.toFixed(2);$('ab_q2v').textContent=p.q2.toFixed(2);$('ab_apv').textContent=M.round(p.ap*100)+'%';$('ab_zsv').textContent=p.zs+' mm';$('ab_thv').textContent=(p.th*180/PI).toFixed(1)+'°';$('ab_dzv').textContent=p.dz.toFixed(2)+' mm';$('ab_negbox').style.opacity=p.neg?1:.45;
+$('ab_info').textContent=INFO[m][0];$('ab_fix').innerHTML='<b>Come si corregge:</b> '+INFO[m][1];
+const zp=zF(p,S);
+if(zp==null||!isFinite(zp)||zp<2){res.innerHTML='<div class="bad">Il sistema non focalizza (potenza totale ≤ 0 o raggi bloccati). Riduci la lente negativa.</div>';return}
+const fe=fE(p,S),tm=p.th||5*PI/180,th=(m==='sph'||m==='chr')?0:(m==='coma'||m==='ast')?p.th:tm;
+const rows=[],kv=(k,v)=>rows.push(`<div class="il"><span>${k}</span><span>${v}</span></div>`),f2=(x,d=2)=>x.toFixed(d),um=x=>(x*1000).toFixed(1)+' µm';
+const fan=(S_,t,col,n)=>{const o=[];for(let i=0;i<n;i++){const r=tr(S_,ray(p,0,-a+2*a*i/(n-1),t),Dl);if(r){r.col=col;o.push(r)}}return o};
+kv('Focale effettiva f',f2(fe)+' mm');kv('Numero f/#',f2(fe/(2*a),1));if(p.neg)kv('Lente positiva f₁ (calcolata)',f2(p.f1,1)+' mm');kv('Fuoco parassiale F′₀ (z)',f2(zp)+' mm');
+let rays=[],sp=[],w=M.max(.4,.03*p.f1),Ft=[],Fs=[],tb=[],K=24,bad=0;
+if(m==='sph'){rays=fan(S,0,COL[1],11);sp=spot(p,S,0,COL[1]);const rm=tr(S,ray(p,0,a,0),Dl);let zM=zp;if(rm){const q=rm.r;zM=q[2]+q[5]*(-q[1]/q[4]);kv('Aberrazione trasversale al fuoco parassiale',um(hit(rm,zp)[1]))}
+const lsa=zp-zM;w=M.max(1.6*M.abs(lsa),.3)+.2;kv('Fuoco marginale F′ₕ (z)',f2(zM)+' mm');kv('Aberrazione sferica longitudinale',f2(lsa,3)+' mm')}
+else if(m==='chr'){const L=[450,550,650],Sl=L.map(l=>sys(p,l)),zl=Sl.map(s=>zF(p,s));if(zl.some(z=>z==null)){res.innerHTML='<div class="bad">Raggi bloccati.</div>';return}Sl.forEach((s,i)=>{rays=rays.concat(fan(s,0,COL[i],5));sp=sp.concat(spot(p,s,0,COL[i]))});
+const lac=zl[2]-zl[0],y4=tr(Sl[0],ray(p,0,a,0),Dl),y6=tr(Sl[2],ray(p,0,a,0),Dl),V1=GL[p.g1][1];w=M.max(1.6*M.abs(lac),.3)+.2;
+kv('F′ a 450 / 550 / 650 nm (z)',zl.map(z=>f2(z)).join(' / ')+' mm');kv('Cromatica assiale longitudinale (LAC)',f2(lac,3)+' mm');if(y4&&y6)kv('Trasversale (TAC) al fuoco a 550 nm',um(M.abs(hit(y4,zp)[1]-hit(y6,zp)[1])));kv('Lente positiva sola: δf = f/V',f2(p.f1/V1,3)+' mm (V='+V1+')');if(p.neg)kv('f₁ / f₂',f2(p.f1,1)+' / '+f2(p.f2,1)+' mm')}
+else if(m==='coma'){rays=fan(S,th,COL[1],11);sp=spot(p,S,th,COL[1]);const u=tr(S,ray(p,0,a,th),Dl),l_=tr(S,ray(p,0,-a,th),Dl),ch=tr(S,ray(p,0,0,th),Dl);
+if(u&&l_&&ch)kv('Coma tangenziale (al fuoco parassiale)',um((hit(u,zp)[1]+hit(l_,zp)[1])/2-hit(ch,zp)[1]));else kv('Coma','raggi vignettati: aumenta il diametro o avvicina il diaframma');kv('Altezza immagine ideale f·tanθ',f2(fe*M.tan(th),3)+' mm')}
+else if(m==='ast'){rays=fan(S,th,COL[1],11);sp=spot(p,S,th,COL[1]);const F=foc(p,S,th,a);if(F){const d=F.s[0]-F.t[0];w=M.max(1.6*M.abs(d),.3)+.2;kv('Fuoco tangenziale (z)',f2(F.t[0])+' mm');kv('Fuoco sagittale (z)',f2(F.s[0])+' mm');kv('Differenza astigmatica',f2(d,3)+' mm')}else kv('Astigmatismo','raggi vignettati')}
+else if(m==='fc'){for(let k=0;k<=12;k++){const F=foc(p,S,tm*k/12,a);if(F){Ft.push(F.t);Fs.push(F.s)}}rays=fan(S,0,COL[1],7).concat(fan(S,tm/2,COL[0],7),fan(S,tm,COL[2],7));sp=spot(p,S,tm,COL[2]);
+const n=Ft.length-1;if(n>0){kv('Fuoco tangenziale al bordo (z − F′₀)',f2(Ft[n][0]-zp,3)+' mm');kv('Fuoco sagittale al bordo (z − F′₀)',f2(Fs[n][0]-zp,3)+' mm')}
+const pz=1/(nl(p.g1,550)*p.f1)+(p.neg?1/(nl(p.g2,550)*p.f2):0);kv('Somma di Petzval Σ1/(n·f)',f2(pz*1000,2)+' ×10⁻³ mm⁻¹');kv('Raggio di Petzval',M.abs(pz)>1e-9?f2(M.abs(1/pz),0)+' mm':'∞ (campo piano)')}
+else{for(let k=0;k<=K;k++){const r=tr(S,ray(p,0,0,tm*k/K),Dl);tb.push(r?hit(r,zp)[1]:null)}bad=tb.some(v=>v==null);
+[0,.25,.5,.75,1].forEach(f=>{const r=tr(S,ray(p,0,0,tm*f),Dl);if(r){r.col=COL[1];rays.push(r)}});
+if(!bad){const e=(tb[K]/(fe*M.tan(tm))-1)*100;kv('Distorsione al bordo del campo ('+(tm*180/PI).toFixed(1)+'°)',f2(e,2)+' % — '+(e<-.05?'a barilotto':e>.05?'a cuscinetto':'trascurabile'))}else kv('Distorsione','raggi vignettati: aumenta il diametro')}
+const obs=zp+p.dz,airy=1.22*550e-6*fe/(2*a);
+if(sp.length>5&&m!=='dis'){const[bz,bv]=bestZ(sp,zp-.1*p.f1,zp+.1*p.f1);last={bz,zp};kv('Miglior fuoco (δz dal parassiale)',f2(bz-zp,3)+' mm');kv('Raggio rms dello spot al miglior fuoco',um(bv));kv('Raggio di Airy (limite di diffrazione)',um(airy));kv('Giudizio indicativo',bv<airy?'<span class="ok">limitato dalla diffrazione</span>':'<span class="bad">limitato dalle aberrazioni</span>')}
+res.innerHTML=rows.join('');
+const z0=M.min(-20,p.zs-8),z1=zp+M.max(.25*p.f1,2*w),yh=M.max(1.15*Dl,fe*M.tan(th)*1.2);
+plot($('ab_cv'),{z0,z1,y0:-yh,y1:yh},true,(c,X,Y,ink,mut)=>{line(c,X,Y,[[z0,0],[z1,0]],mut,1,[6,4]);lens(c,X,Y,S,Dl,ink);[[a,Dl*1.3],[-a,-Dl*1.3]].forEach(([u,v])=>line(c,X,Y,[[p.zs,u],[p.zs,v]],'#c9822b',4));rays.forEach(r=>line(c,X,Y,ext(r,z1),r.col,1));line(c,X,Y,[[zp,-yh],[zp,yh]],mut,1,[3,3]);if(p.dz)line(c,X,Y,[[obs,-yh],[obs,yh]],ink,1.5);c.fillStyle=mut;c.font='12px sans-serif';c.fillText('arancione = diaframma · tratteggio = piano parassiale · pieno = piano di osservazione',8,16)});
+const zm=$('ab_zm');$('ab_t2').textContent='Ingrandimento vicino al fuoco';$('ab_t3').textContent='Spot diagram (piano di osservazione)';
+if(m==='fc'&&Ft.length>1){$('ab_t2').textContent='Superfici focali (ingrandite)';const all=Ft.concat(Fs),za=all.map(q=>q[0]).concat(zp),yy=M.max(...all.map(q=>q[1]))*1.1+1e-3,a0=M.min(...za),a1=M.max(...za),pad=(a1-a0)*.15+.05;
+plot(zm,{z0:a0-pad,z1:a1+pad,y0:-yy*.05,y1:yy},false,(c,X,Y,ink)=>{line(c,X,Y,[[zp,0],[zp,yy]],ink,1.5);line(c,X,Y,Ft,'#e03a2f',2);line(c,X,Y,Fs,'#3b5bff',2,[5,3]);c.fillStyle=ink;c.font='12px sans-serif';c.fillText('rosso = tangenziale · blu = sagittale · nero = piano immagine',8,16)})}
+else if(m==='dis'&&!bad){$('ab_t2').textContent='Distorsione % in funzione dell’angolo';const dd=tb.map((y,k)=>k?(y/(fe*M.tan(tm*k/K))-1)*100:0),lo=M.min(0,...dd)-.5,hi=M.max(0,...dd)+.5;
+plot(zm,{z0:0,z1:tm*180/PI,y0:lo,y1:hi},false,(c,X,Y,ink,mut)=>{line(c,X,Y,[[0,0],[tm*180/PI,0]],mut,1,[4,3]);line(c,X,Y,dd.map((d,k)=>[tm*180/PI*k/K,d]),'#e03a2f',2);c.fillStyle=ink;c.font='12px sans-serif';c.fillText('asse x: angolo (°) · asse y: distorsione (%)',8,16)})}
+else if(rays.length){const ch=tr(S,ray(p,0,0,th),Dl),cy=ch&&th?hit(ch,zp)[1]:0,a0=zp-w,a1=zp+w*.5,half=M.max(...rays.flatMap(r=>[a0,zp,a1].map(z=>M.abs(hit(r,z)[1]-cy))))*1.2+1e-4;
+plot(zm,{z0:a0,z1:a1,y0:cy-half,y1:cy+half},false,(c,X,Y,ink,mut)=>{rays.forEach(r=>line(c,X,Y,ext(r,a1+1),r.col,1));line(c,X,Y,[[zp,cy-half],[zp,cy+half]],mut,1,[3,3]);if(p.dz)line(c,X,Y,[[obs,cy-half],[obs,cy+half]],ink,1.5)})}
+const spc=$('ab_sp');
+if(m==='dis'&&!bad){$('ab_t3').textContent='Griglia: ideale (tratteggio) e reale';const tab=tb.map((y,k)=>[fe*M.tan(tm*k/K),y]),mp=r=>{const t=M.atan(r/fe)/tm*K;if(t>=K)return tab[K][1]/tab[K][0]*r;const i=M.floor(t),fr=t-i,s0=i?tab[i][1]/tab[i][0]:1,s1=tab[i+1][1]/tab[i+1][0];return r*(s0+(s1-s0)*fr)},G=tab[K][0]/M.SQRT2;
+plot(spc,{z0:-G*1.2,z1:G*1.2,y0:-G*1.2,y1:G*1.2},true,(c,X,Y,ink)=>{for(let j=-4;j<=4;j++){const A=[],B=[],A2=[],B2=[];for(let k=0;k<=24;k++){const v=-G+2*G*k/24,u=G*j/4;[[u,v,A,A2],[v,u,B,B2]].forEach(([x,y,o,o2])=>{const r=M.hypot(x,y)||1e-9,s=mp(r)/r;o.push([x*s,y*s]);o2.push([x,y])})}line(c,X,Y,A2,ink,.5,[3,3]);line(c,X,Y,B2,ink,.5,[3,3]);line(c,X,Y,A,'#e03a2f',1.2);line(c,X,Y,B,'#e03a2f',1.2)}})}
+else if(sp.length){let e=0;const o=hit(sp[0],obs);sp.forEach(r=>{const h=hit(r,obs);e=M.max(e,M.abs(h[0]-o[0]),M.abs(h[1]-o[1]))});const E=M.max(e,airy*1.3,1e-4)*1.15;
+plot(spc,{z0:-E,z1:E,y0:-E,y1:E},true,(c,X,Y,ink,mut)=>{line(c,X,Y,[[-E,0],[E,0]],mut,.5);line(c,X,Y,[[0,-E],[0,E]],mut,.5);c.beginPath();c.arc(X(0),Y(0),X(airy)-X(0),0,2*PI);c.strokeStyle=mut;c.setLineDash([4,3]);c.stroke();c.setLineDash([]);sp.forEach(r=>{const h=hit(r,obs);c.fillStyle=r.col;c.fillRect(X(h[0]-o[0])-1,Y(h[1]-o[1])-1,2.5,2.5)});c.fillStyle=ink;c.font='12px sans-serif';c.fillText('± '+(E*1000).toFixed(0)+' µm · cerchio tratteggiato = disco di Airy',6,314)})}
+}
+const score=p=>{const S0=sys(p,550),zp=zF(p,S0);if(zp==null||!isFinite(zp)||zp<2)return 1e9;let rs=[];(p.m==='chr'?[450,550,650]:[550]).forEach(l=>{rs=rs.concat(spot(p,sys(p,l),(p.m==='sph'||p.m==='chr')?0:(p.th||5*PI/180),'#000'))});return rs.length<20?1e9:bestZ(rs,zp-.1*p.f1,zp+.1*p.f1)[1]};
+const scan=(id,vals)=>{let bv=1e9,bx=null;const keep=$(id).value;vals.forEach(v=>{$(id).value=v;const s=score(P());if(s<bv){bv=s;bx=v}});$(id).value=bx==null?keep:bx;upd()};
+$('ab_bq').onclick=()=>scan('ab_q1',Array.from({length:61},(_,i)=>(-3+i*.1).toFixed(2)));
+$('ab_bf2').onclick=()=>{$('ab_neg').checked=true;const keep=[$('ab_f2').value,$('ab_q2').value];let bv=1e9,best=null;
+for(let i=0;i<25;i++){const g=-40*M.pow(15,i/24);for(let qi=-6;qi<=6;qi++){$('ab_f2').value=g.toFixed(1);$('ab_q2').value=qi/2;const s=score(P());if(s<bv){bv=s;best=[g.toFixed(1),qi/2]}}}
+if(best){$('ab_f2').value=best[0];$('ab_q2').value=best[1];scan('ab_q1',Array.from({length:25},(_,i)=>(-3+i*.25).toFixed(2)))}else{$('ab_f2').value=keep[0];$('ab_q2').value=keep[1];upd()}};
+$('ab_neg').addEventListener('change',()=>{if($('ab_neg').checked)$('ab_bf2').onclick()});
+$('ab_bac').onclick=()=>{const f=V('ab_f1'),Vc=GL.bk7[1],Vf=GL.f2[1],f1=f*(Vc-Vf)/Vc,f2_=-f*(Vc-Vf)/Vf,q1=V('ab_q1'),k1=2*f1*(nl('bk7',550)-1),k2=2*f2_*(nl('f2',550)-1);$('ab_g1').value='bk7';$('ab_g2').value='f2';$('ab_neg').checked=true;$('ab_f2').value=f2_.toFixed(1);$('ab_q2').value=M.max(-3,M.min(3,k2*(q1-1)/k1-1)).toFixed(2);$('ab_gap').value=0;$('ab_m').value='chr';upd()};
+$('ab_bf').onclick=()=>{$('ab_dz').value=M.max(-10,M.min(10,last.bz-last.zp)).toFixed(2);upd()};
+document.querySelectorAll('#pg-ab input,#pg-ab select').forEach(e=>{e.addEventListener('input',upd);e.addEventListener('change',upd)});
+try{ // compact help: tap the ? next to a control to show a one-line note
+const H={ab_m:'Quale aberrazione studiare. Le ultime quattro sono fuori asse e usano l’angolo di campo.',
+ab_f1:'Focale del sistema. Con la lente negativa attiva resta questa: la focale della positiva si ricalcola da sola.',
+ab_D:'Diametro della lente: più grande = raggi più aperti (f/# più basso) e più aberrazioni.',
+ab_g1:'Materiale: indice di rifrazione e dispersione (numero di Abbe V). V alto = poca dispersione dei colori.',
+ab_q1:'Piegatura della lente a parità di focale. 0 = biconvessa, 1 = piano-convessa con il lato curvo verso la sorgente.',
+ab_ap:'Raggio aperto del diaframma. Chiuderlo toglie i raggi periferici: meno sferica e coma, ma meno luce.',
+ab_zs:'Posizione del diaframma: − davanti alla lente, + dietro. Cambia coma, astigmatismo e soprattutto la distorsione.',
+ab_th:'Inclinazione dei raggi (oggetto fuori asse). Serve a coma, astigmatismo, curvatura e distorsione; non alla sferica.',
+ab_neg:'Aggiunge una lente negativa dopo la positiva, a focale totale invariata. All’attivazione cerca da sola i valori che compensano.',
+ab_f2:'Focale della lente negativa (in mm, negativa). Più è piccola in valore, più è forte.',
+ab_gap:'Distanza tra le due lenti: più sono vicine, meglio compensa.',
+ab_g2:'Materiale della lente negativa (di solito un flint, V basso).',
+ab_q2:'Piegatura della lente negativa: di solito decide se compensa o peggiora.',
+ab_dz:'Sposta il piano in cui guardi lo spot rispetto al fuoco parassiale. Per l’astigmatismo mostra linea, cerchio di minima confusione, linea.'};
+for(const id in H){const el=$(id);if(!el)continue;const lab=document.querySelector('label[for="'+id+'"]')||el.closest('label')||(id==='ab_m'?document.querySelector('#pg-ab aside h3'):null);if(!lab)continue;
+const q=document.createElement('span');q.className='hlp';q.textContent='?';q.setAttribute('role','button');q.tabIndex=0;q.setAttribute('aria-label','Aiuto');const n=document.createElement('span');n.className='hnote';n.hidden=true;n.textContent=H[id];
+const tg=e=>{e.preventDefault();e.stopPropagation();n.hidden=!n.hidden};q.addEventListener('click',tg);q.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')tg(e)});lab.appendChild(q);
+if(el.type==='checkbox')lab.after(n);else el.before(n)}
+const T={ab_bq:'Cerca la forma q con lo spot più piccolo.',ab_bf2:'Cerca f₂, q₂ e la forma della lente positiva che minimizzano lo spot.',ab_bac:'Crown BK7 + flint F2 con le formule delle slide, per la cromatica.',ab_bf:'Porta δz dove lo spot è più piccolo.'};
+for(const id in T)if($(id))$(id).title=T[id];
+const d=document.createElement('details');d.className='guide';d.innerHTML='<summary>Guida ai pulsanti</summary><p><b>Forma migliore</b>: '+T.ab_bq+'</p><p><b>Ottimizza f₂</b>: '+T.ab_bf2+'</p><p><b>Doppietto acromatico</b>: '+T.ab_bac+'</p><p><b>Miglior fuoco</b>: '+T.ab_bf+'</p><p>Il cerchio tratteggiato nello spot è il disco di Airy, il limite imposto dalla diffrazione.</p>';
+document.querySelector('#pg-ab aside').appendChild(d)}catch(err){}
+upd();window.__redrawAb=upd;
+})();
+</script>
+<script>
+/* ===== Diffraction module (namespaced, no globals except window.DF) ===== */
+(()=>{
+const N=128,q=id=>document.getElementById(id),num=(id,d)=>parseFloat(q(id).value)||d,PI2=2*Math.PI;
+const SHAPES=[['square','Quadrata'],['rect','Rettangolare'],['triangle','Triangolare'],['pentagon','Pentagonale'],['hexagon','Esagonale'],['heptagon','Ettagonale'],['octagon','Ottagonale'],['circle','Circolare'],['ellipse','Ellittica'],['doubleslit','Doppia fenditura rettangolare'],['polygon','Poligono personalizzato (vertici)'],['image','Da immagine importata']];
+/* --- FFT 2D radix-2 (as in DiffractionExplorer) --- */
+function fft1d(re,im,inv){const n=re.length;
+ for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+ for(let len=2;len<=n;len<<=1){const a=(inv?1:-1)*PI2/len,wr=Math.cos(a),wi=Math.sin(a);
+  for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const h=i+j+len/2,ur=re[i+j],ui=im[i+j],vr=re[h]*cr-im[h]*ci,vi=re[h]*ci+im[h]*cr;
+   re[i+j]=ur+vr;im[i+j]=ui+vi;re[h]=ur-vr;im[h]=ui-vi;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}
+ if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
+function fft2d(R,I,n,inv){for(let y=0;y<n;y++)fft1d(R[y],I[y],inv);const cr=new Float64Array(n),ci=new Float64Array(n);
+ for(let x=0;x<n;x++){for(let y=0;y<n;y++){cr[y]=R[y][x];ci[y]=I[y][x]}fft1d(cr,ci,inv);for(let y=0;y<n;y++){R[y][x]=cr[y];I[y][x]=ci[y]}}}
+const fsh=(i,n)=>(i+n/2)%n,grid=a=>Array.from({length:N},(_,y)=>Float64Array.from(a.subarray(y*N,y*N+N))),flat=G=>{const o=new Float64Array(N*N);G.forEach((r,y)=>o.set(r,y*N));return o};
+/* --- apertures --- */
+const regPoly=(s,r,rot=-Math.PI/2)=>Array.from({length:s},(_,k)=>[r*Math.cos(rot+PI2*k/s),r*Math.sin(rot+PI2*k/s)]);
+function inPoly(x,y,p){let a=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)a=!a}return a}
+function buildMask(hw,shape,p,cust,imgM){if(shape==='image'&&imgM)return imgM;const m=new Float64Array(N*N),dx=2*hw/N,
+ rp={triangle:3,pentagon:5,hexagon:6,heptagon:7,octagon:8}[shape],poly=rp?regPoly(rp,p.polyRadius):shape==='polygon'?cust:null;
+ for(let iy=0;iy<N;iy++){const y=-hw+(iy+.5)*dx;for(let ix=0;ix<N;ix++){const x=-hw+(ix+.5)*dx;let v=false;
+  if(shape==='square')v=Math.abs(x)<=p.rectW/2&&Math.abs(y)<=p.rectW/2;
+  else if(shape==='rect')v=Math.abs(x)<=p.rectW/2&&Math.abs(y)<=p.rectH/2;
+  else if(shape==='circle')v=x*x+y*y<=p.circR*p.circR;
+  else if(shape==='ellipse')v=x*x/(p.ellA*p.ellA)+y*y/(p.ellB*p.ellB)<=1;
+  else if(shape==='doubleslit'){const h=p.slitSep/2;v=(Math.abs(x-h)<=p.rectW/2||Math.abs(x+h)<=p.rectW/2)&&Math.abs(y)<=p.rectH/2}
+  else if(poly&&poly.length>=3)v=inPoly(x,y,poly);
+  m[iy*N+ix]=v?1:0}}return m}
+/* --- illumination by spherical waves, propagation --- */
+function illum(hw,mask,lam,srcs){const k=PI2/lam,dx=2*hw/N,re=new Float64Array(N*N),im=new Float64Array(N*N),tw=srcs.reduce((s,c)=>s+c.weight,0)||1;
+ for(let iy=0;iy<N;iy++){const y=-hw+(iy+.5)*dx;for(let ix=0;ix<N;ix++){const m=mask[iy*N+ix];if(!m)continue;const x=-hw+(ix+.5)*dx;let ar=0,ai=0;
+  for(const s of srcs){const r=Math.sqrt((x-s.x)**2+(y-s.y)**2+s.z*s.z),a=Math.sqrt(s.weight/tw)/r;ar+=a*Math.cos(k*r);ai+=a*Math.sin(k*r)}
+  re[iy*N+ix]=m*ar;im[iy*N+ix]=m*ai}}return{re,im}}
+function asm(r0,i0,hw,lam,z){const dx=2*hw/N,R=grid(r0),I=grid(i0),df=1/(N*dx);let ev=false;fft2d(R,I,N,false);
+ for(let iy=0;iy<N;iy++){const fy=(iy<=N/2?iy:iy-N)*df;for(let ix=0;ix<N;ix++){const fx=(ix<=N/2?ix:ix-N)*df,arg=1/(lam*lam)-fx*fx-fy*fy;let pr=0,pi=0;
+  if(arg>=0){const kz=PI2*Math.sqrt(arg);pr=Math.cos(kz*z);pi=Math.sin(kz*z)}else ev=true;
+  const a=R[iy][ix],b=I[iy][ix];R[iy][ix]=a*pr-b*pi;I[iy][ix]=a*pi+b*pr}}
+ fft2d(R,I,N,true);return{re:flat(R),im:flat(I),dxOut:dx,ev}}
+function fraun(r0,i0,hw,lam,z){const dx=2*hw/N,R=grid(r0),I=grid(i0),re=new Float64Array(N*N),im=new Float64Array(N*N);fft2d(R,I,N,false);
+ for(let iy=0;iy<N;iy++)for(let ix=0;ix<N;ix++){re[iy*N+ix]=R[fsh(iy,N)][fsh(ix,N)];im[iy*N+ix]=I[fsh(iy,N)][fsh(ix,N)]}
+ return{re,im,dxOut:lam*Math.abs(z)/(N*dx),ev:false}}
+function inferno(t){t=Math.min(1,Math.max(0,t));const s=[[0,0,4],[40,11,84],[101,21,110],[159,42,99],[212,72,66],[245,125,21],[250,193,39],[252,255,164]],f=t*7,i=Math.min(6,Math.floor(f)),u=f-i;return s[i].map((c,k)=>Math.round(c+(s[i+1][k]-c)*u))}
+/* --- UI state --- */
+let imgMask=null,fileSrc=null,result=null;
+const P=()=>({rectW:num('df_rw',1),rectH:num('df_rh',1),circR:num('df_r',1),ellA:num('df_ea',1),ellB:num('df_eb',1),polyRadius:num('df_pr',1),slitSep:num('df_sep',1)});
+function poly(){try{const p=q('df_poly').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const[a,b]=l.split(',').map(s=>parseFloat(s.trim()));if(isNaN(a)||isNaN(b))throw 0;return[a,b]});return p.length<3?null:p}catch{return null}}
+const shape=()=>q('df_shape').value,hwin=()=>num('df_win',1);
+const mask=()=>buildMask(hwin(),shape(),P(),poly(),imgMask);
+function vis(){const s=shape(),t=q('df_stype').value;
+ document.querySelectorAll('#dfCard [data-sh]').forEach(e=>e.style.display=e.dataset.sh.split(' ').includes(s)?'':'none');
+ document.querySelectorAll('#dfCard [data-st]').forEach(e=>e.style.display=e.dataset.st===t?'':'none');
+ q('df_rhW').style.display=s==='square'?'none':''}
+function drawAp(){const c=q('df_ap').getContext('2d'),m=mask(),im=c.createImageData(N,N);
+ for(let i=0;i<N*N;i++){const v=m[i]*255;im.data[4*i]=v*.55+20;im.data[4*i+1]=v*.85+10;im.data[4*i+2]=v;im.data[4*i+3]=255}c.putImageData(im,0,0)}
+function drawScheme(){const cv=q('df_sch'),c=cv.getContext('2d'),W=cv.width,H=cv.height,cs=getComputedStyle(document.documentElement),mut=cs.getPropertyValue('--mut').trim(),
+ zs=num('df_sz',500),zc=num('df_cz',-50),sy=num('df_sy',0),cy=num('df_cy',0),hw=hwin(),sx0=num('df_sx',0),cx0=num('df_cx',0);
+ c.clearRect(0,0,W,H);c.font='11px ui-monospace,Menlo,monospace';c.textAlign='left';
+ const mx=70,xz=z=>mx+(z+Math.abs(zc))/(Math.abs(zs)+Math.abs(zc))*(W-2*mx),xA=xz(0),xS=xz(zs),xC=xz(zc),my=H/2,ah=46,ys=my-sy/(hw*3)*ah;
+ c.strokeStyle=mut;c.lineWidth=1;c.beginPath();c.moveTo(30,my);c.lineTo(W-20,my);c.stroke();
+ c.strokeStyle='rgba(232,67,61,.55)';c.lineWidth=1.4;
+ for(let k=-3;k<=3;k++){const yA=my+k/3*ah;c.beginPath();c.moveTo(xS,ys);c.lineTo(xA,yA);c.lineTo(xC,my+k/3*ah*1.6+cy/(hw*3)*ah);c.stroke()}
+ c.fillStyle='#F2A93B';c.beginPath();c.arc(xS,ys,6,0,PI2);c.fill();c.fillStyle=mut;c.fillText('sorgente',xS-24,my-60);c.fillText(`(${sx0},${sy},${zs}) mm`,xS-40,my-46);
+ c.strokeStyle='#1aa39a';c.lineWidth=2;c.beginPath();c.moveTo(xA,my-60);c.lineTo(xA,my+60);c.stroke();c.fillStyle='#1aa39a';c.fillText('apertura',xA-22,my+78);c.fillText('Z=0',xA-12,my+92);
+ c.strokeStyle='#E8433D';c.lineWidth=3;c.beginPath();c.moveTo(xC,my-60);c.lineTo(xC,my+60);c.stroke();c.fillStyle='#E8433D';c.fillText('schermo',xC-20,my+78);c.fillText(`(${cx0},${cy},${zc}) mm`,xC-42,my+92);
+ c.fillStyle=mut;c.fillText(`L = ${Math.abs(zc)} mm`,(xA+xC)/2-20,my-78)}
+/* --- metrics (Fresnel number uses the aperture size, not the calculation window) --- */
+function aHalf(){const s=shape(),p=P();if(s==='square')return p.rectW/2;if(s==='rect')return Math.max(p.rectW,p.rectH)/2;if(s==='doubleslit')return Math.max(p.slitSep/2+p.rectW/2,p.rectH/2);
+ if(s==='circle')return p.circR;if(s==='ellipse')return Math.max(p.ellA,p.ellB);if(s==='polygon'){const v=poly();return v?Math.max(...v.flat().map(Math.abs)):hwin()}
+ return s==='image'?hwin():p.polyRadius}
+function refresh(){const lam=num('df_lam',633)/1000,L=Math.abs(num('df_cz',-50))*1000,a=aHalf(),nf=a*a/(lam*L),dx=2*hwin()/N,zmax=N*dx*dx/lam;
+ q('df_nf').textContent=isFinite(nf)?nf.toFixed(3):'—';q('df_rg').textContent=nf>1?'Fresnel (near)':'Fraunhofer (far)';
+ let w='';if(q('df_reg').value==='near'&&L>zmax)w=`Near-field: z = ${(L/1000).toFixed(1)} mm supera il limite di campionamento dell’angular spectrum (≈ ${(zmax/1000).toFixed(1)} mm con questa finestra): il pattern può essere affetto da aliasing. Riduci z o la finestra, oppure usa Fraunhofer.`;
+ else if(q('df_reg').value==='far'&&nf>1)w='Far-field con N_F > 1: la trasformata di Fraunhofer non è accurata a questa distanza.';
+ q('df_warn').textContent=w;let r='';try{const o=objInfo(params());if(o)r=`· obiettivo del banco: NA = ${o.NA.toFixed(3)} → ${(.61*lam/o.NA).toFixed(2)} µm (λ = ${(lam*1000).toFixed(0)} nm)`}catch{}q('df_ray').textContent=r}
+function syncLam(){const on=q('df_link').checked;q('df_lam').disabled=on;if(on){q('df_lam').value=$('ill').value==='white'?550:(+$('lam').value||550)}refresh();drawScheme()}
+/* --- sources --- */
+function sources(){const z=num('df_sz',500)*1000,X=num('df_sx',0)*1000,Y=num('df_sy',0)*1000,t=q('df_stype').value;
+ if(t==='gaussian'){const w=num('df_w0',60),R=2.2*w,o=[];for(let iy=-2;iy<=2;iy++)for(let ix=-2;ix<=2;ix++){const dx=ix/2*R,dy=iy/2*R,g=Math.exp(-(dx*dx+dy*dy)/(w*w));if(g>=.02)o.push({x:X+dx,y:Y+dy,z,weight:g})}return o}
+ if(t==='file'&&fileSrc){let p=fileSrc;if(p.length>40)p=[...p].sort((a,b)=>b.I-a.I).slice(0,40);return p.map(s=>({x:X+s.x,y:Y+s.y,z,weight:Math.max(s.I,0)}))}
+ return[{x:X,y:Y,z,weight:1}]}
+const err=m=>q('df_err').textContent=m;
+function run(){err('');const sh=shape();
+ if(q('df_stype').value==='file'&&!fileSrc)return err('Carica prima un file sorgente a 3 colonne (X Y Intensità).');
+ if(sh==='polygon'&&!poly())return err('Vertici del poligono non validi: usa righe «x,y» (almeno 3 vertici).');
+ if(sh==='image'&&!imgMask)return err('Carica prima un’immagine per definire l’apertura.');
+ if(num('df_cz',-1)>=0)return err('La coordinata Z dello schermo deve essere negativa.');
+ if(num('df_sz',1)<=0)return err('La coordinata Z della sorgente deve essere positiva.');
+ q('df_run').disabled=true;q('df_run').textContent='Calcolo in corso…';
+ setTimeout(()=>{try{const hw=hwin(),m=mask(),srcs=sources(),lam=num('df_lam',633)/1000,L=Math.abs(num('df_cz',-50))*1000,reg=q('df_reg').value,I=new Float64Array(N*N);let dxOut=0,ev=false;
+  for(const s of srcs){const u=illum(hw,m,lam,[s]),p=reg==='near'?asm(u.re,u.im,hw,lam,L):fraun(u.re,u.im,hw,lam,L);ev=ev||p.ev;dxOut=p.dxOut;for(let i=0;i<N*N;i++)I[i]+=p.re[i]**2+p.im[i]**2}
+  let mx=0;for(let i=0;i<N*N;i++)mx=Math.max(mx,I[i]);if(mx>0)for(let i=0;i<N*N;i++)I[i]/=mx;
+  result={I,dxOut,reg,n:srcs.length,ev};show()}catch(e){err('Errore durante il calcolo: '+e.message)}
+  q('df_run').disabled=false;q('df_run').textContent='▶ Esegui simulazione'},30)}
+const off=document.createElement('canvas');off.width=off.height=N;const V={z:1,ox:0,oy:0};
+function paint(){const cv=q('df_scr'),c=cv.getContext('2d'),S=cv.width;c.fillStyle='#000';c.fillRect(0,0,S,S);if(!result)return;c.imageSmoothingEnabled=q('df_int').checked;const s=S*V.z;c.drawImage(off,(S-s)/2+V.ox,(S-s)/2+V.oy,s,s);q('df_rd').textContent=`zoom ×${V.z.toFixed(2)}`}
+function show(){const r=result,c=off.getContext('2d'),im=c.createImageData(N,N);
+ for(let i=0;i<N*N;i++){const[R,G,B]=inferno(Math.pow(r.I[i],.45));im.data.set([R,G,B,255],4*i)}c.putImageData(im,0,0);V.z=1;V.ox=V.oy=0;paint();
+ q('df_ph').style.display='none';q('df_res').style.display='';q('df_exp').style.display='';
+ const bar=q('df_inf');bar.querySelectorAll('.il').forEach(e=>e.remove());
+ [['Regime',r.reg==='near'?'near-field (angular spectrum)':'far-field (Fraunhofer)'],['Finestra schermo',`${(r.dxOut*N).toFixed(2)} µm × ${(r.dxOut*N).toFixed(2)} µm`],['Campionamento',`${r.dxOut.toFixed(3)} µm/pixel`],['Sotto-sorgenti sommate (incoerenti)',r.n]].concat(r.ev?[['Nota','onde evanescenti troncate (z molto piccolo)']]:[])
+  .forEach(([a,b])=>{const d=document.createElement('div');d.className='il';d.innerHTML=`<span>${a}</span><span>${b}</span>`;bar.prepend(d)});
+ [...bar.querySelectorAll('.il')].reverse().forEach(e=>bar.insertBefore(e,bar.querySelector('.df-bar')))}
+async function exportTxt(){const r=result;if(!r)return;const h=r.dxOut*N/2,L=['# X_um\tY_um\tIntensity_norm'];
+ for(let iy=0;iy<N;iy++){const y=-h+(iy+.5)*r.dxOut+num('df_cy',0)*1000;for(let ix=0;ix<N;ix++)L.push(`${(-h+(ix+.5)*r.dxOut+num('df_cx',0)*1000).toFixed(4)}\t${y.toFixed(4)}\t${r.I[iy*N+ix].toFixed(6)}`)}
+ const data=L.join('\n'),name='diffraction_pattern.txt';
+ try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:name,data});return}}catch(e){if(e&&e.code==='declined')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain'}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+/* --- bench integration --- */
+function fromBench(e,det){const o={srcZ:e.x*10,scrZ:-(det-e.x)*10};
+ if(e.t==='slit'){o.shape='rect';o.hw=e.D*1000;o.rw=4*o.hw;o.rh=e.D*1000}else{o.shape='circle';o.r=e.D/2*1000;o.hw=1.5*o.r}return o}
+function importBench(){err('');const P0=params(),e=els.find(x=>(x.t==='aperture'||x.t==='slit')&&x.x>0&&x.x<P0.det&&x.D>0);
+ if(!e)return err('Nessuna apertura o fenditura utilizzabile sul banco (posizione > 0, prima del CCD, apertura > 0).');
+ const o=fromBench(e,P0.det),set=(i,v)=>q(i).value=+(+v).toPrecision(8);
+ q('df_shape').value=o.shape;set('df_win',o.hw);if(o.shape==='rect'){set('df_rw',o.rw);set('df_rh',o.rh)}else set('df_r',o.r);
+ set('df_sz',o.srcZ);set('df_cz',o.scrZ);set('df_sx',0);set('df_sy',0);q('df_stype').value='point';q('df_link').checked=true;
+ const a=aHalf(),lam=(q('df_link').checked&&$('ill').value!=='white'?+$('lam').value:550)/1000;q('df_reg').value=a*a/(lam*Math.abs(o.scrZ)*1000)>1?'near':'far';
+ vis();syncLam();drawAp()}
+/* --- self-tests (appended to the Verification table) --- */
+function tests(){const T=[],C='Diffrazione',add=(n,e,g,ok)=>T.push([C,n,e,g,ok]),lam=.633;
+ const R=grid(Float64Array.from({length:N*N},(_,i)=>Math.sin(i*.37)+.2*Math.cos(i*.011))),I=grid(new Float64Array(N*N)),R0=R.map(r=>Float64Array.from(r));fft2d(R,I,N,false);fft2d(R,I,N,true);
+ let er=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)er=Math.max(er,Math.abs(R[y][x]-R0[y][x]),Math.abs(I[y][x]));add('FFT 2D diretta e inversa: il campo viene ricostruito','errore < 1e-9',er.toExponential(1),er<1e-9);
+ const hw=300,far=(sh,p)=>{const m=buildMask(hw,sh,p),u=illum(hw,m,lam,[{x:0,y:0,z:1e9,weight:1}]),f=fraun(u.re,u.im,hw,lam,5e4);return{f,I:Array.from({length:N},(_,i)=>f.re[N/2*N+i]**2+f.im[N/2*N+i]**2)}};
+ let t=far('rect',{rectW:75,rectH:150}),c=N/2;add('Fraunhofer, fenditura a = 75 µm: primo zero a x = λL/a','pixel +8 (I/I₀ < 1e-6)',`I/I₀ = ${(t.I[c+8]/t.I[c]).toExponential(1)}`,t.I[c+8]/t.I[c]<1e-6);
+ t=far('circle',{circR:75});let am=c+3;for(let i=c+3;i<=c+7;i++)if(t.I[i]<t.I[am])am=i;add('Fraunhofer, apertura circolare R = 75 µm: primo zero di Airy a 0.61·N·dx/R ≈ 4.9 px','minimo al pixel +4…+6',`minimo a +${am-c}`,am-c>=4&&am-c<=6);
+ const m=buildMask(hw,'circle',{circR:75}),u=illum(hw,m,lam,[{x:0,y:0,z:1e9,weight:1}]),a=asm(u.re,u.im,hw,lam,1000),s=(r,i)=>r.reduce((q,v,k)=>q+v*v+i[k]*i[k],0);
+ add('L’angular spectrum conserva l’energia (nessuna onda evanescente)','variazione relativa < 1e-9',Math.abs(s(a.re,a.im)/s(u.re,u.im)-1).toExponential(1),Math.abs(s(a.re,a.im)/s(u.re,u.im)-1)<1e-9);
+ const b=fromBench({t:'aperture',x:20,D:20},60);add('Banco → diffrazione: apertura Ø20 mm a 20 cm, CCD a 60 cm','R = 10000 µm, z sorgente = 200 mm, z schermo = −400 mm',`R = ${b.r} µm, z = ${b.srcZ} mm, ${b.scrZ} mm`,b.r===1e4&&b.srcZ===200&&b.scrZ===-400);
+ /* coherence with Lecture 10 (MIT 2.71): sinc zeros at λl/x0 and λl/y0, scaling I ∝ (x0·y0)², shift theorem → Young fringes of period λl/d */
+ const near=(a,b,t)=>Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),at=(sh,p)=>{const m=buildMask(hw,sh,p),u=illum(hw,m,lam,[{x:0,y:0,z:1e9,weight:1}]),f=fraun(u.re,u.im,hw,lam,5e4);return(i,j)=>f.re[j*N+i]**2+f.im[j*N+i]**2};
+ let g=at('rect',{rectW:75,rectH:150});add('Slide: apertura rettangolare, zero lungo y a λl/y0 (y0 = 150 µm)','pixel +4 (I/I₀ < 1e-6)',`I/I₀ = ${(g(c,c+4)/g(c,c)).toExponential(1)}`,g(c,c+4)/g(c,c)<1e-6);
+ const g1=at('rect',{rectW:75,rectH:75}),pk=g(c,c)/g1(c,c);add('Slide: teorema di scala, raddoppiando y0 il picco cresce ×4 (I ∝ (x0·y0)²)','4.000',pk.toFixed(3),near(pk,4,1e-9));
+ g=at('doubleslit',{rectW:40,rectH:150,slitSep:150});const ex=Math.pow(Math.sin(Math.PI/4)/(8*Math.sin(Math.PI/32)),2);add('Slide: teorema dello shift, due fenditure d = 150 µm: frangia scura a λl/(2d), chiara a λl/d (periodo 4 px)',`I(+2)/I₀ ≈ 0, I(+4)/I₀ = ${ex.toFixed(3)} (inviluppo della fenditura)`,`${(g(c+2,c)/g(c,c)).toExponential(1)}, ${(g(c+4,c)/g(c,c)).toFixed(3)}`,g(c+2,c)/g(c,c)<1e-6&&near(g(c+4,c)/g(c,c),ex,1e-6));
+ const fz=fraun(new Float64Array(N*N),new Float64Array(N*N),300,.633,5e4).dxOut,du=lam*5e4/(N*(2*hw/N));add('Slide: scala di Fraunhofer u = x′/(λl) con du = 1/(N·dx): pixel sullo schermo = λl/(N·dx)',`${du.toFixed(3)} µm`,`${fz.toFixed(3)} µm`,near(fz,du,1e-9));
+ return T}
+/* --- init --- */
+q('df_shape').innerHTML=SHAPES.map(([v,l])=>`<option value="${v}"${v==='rect'?' selected':''}>${l}</option>`).join('');
+q('df_img').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{const im=new Image();im.onload=()=>{const t=document.createElement('canvas');t.width=t.height=N;const x=t.getContext('2d');x.fillStyle='black';x.fillRect(0,0,N,N);
+ const k=Math.min(N/im.width,N/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(N-w)/2,(N-h)/2,w,h);const d=x.getImageData(0,0,N,N).data;imgMask=new Float64Array(N*N);
+ for(let i=0;i<N*N;i++)imgMask[i]=(d[4*i]+d[4*i+1]+d[4*i+2])/3>90?1:0;q('df_prev').src=ev.target.result;q('df_prev').style.display='';drawAp()};im.src=ev.target.result};rd.readAsDataURL(f)};
+q('df_sfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{const p=[];
+ for(const l of ev.target.result.split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#'))){const v=l.split(/[\s,;\t]+/).map(Number);if(v.length>=3&&v.every(n=>!isNaN(n)))p.push({x:v[0],y:v[1],I:v[2]})}
+ if(!p.length)return err('Il file sorgente non contiene righe valide a 3 colonne (X Y Intensità).');err('');fileSrc=p;q('df_sinfo').textContent=`${p.length} punti caricati${p.length>40?' (sottocampionati a 40 per il calcolo)':''}`};rd.readAsText(f)};
+document.querySelectorAll('#dfCard input:not([type=file]),#dfCard select,#dfCard textarea').forEach(e=>e.addEventListener('input',()=>{vis();if(e.id==='df_link')syncLam();drawAp();drawScheme();refresh()}));
+q('df_run').onclick=run;q('df_exp').onclick=exportTxt;q('df_imp').onclick=importBench;
+/* --- zoom / pan on the pattern (wheel, drag, pinch, double click, buttons) --- */
+const cv=q('df_scr'),cp=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
+function zoomAt(k,mx,my){if(!result)return;const S=cv.width,s0=S*V.z,z=Math.min(64,Math.max(.25,V.z*k)),s=S*z,u=(mx-(S-s0)/2-V.ox)/s0,v=(my-(S-s0)/2-V.oy)/s0;V.ox=mx-u*s-(S-s)/2;V.oy=my-v*s-(S-s)/2;V.z=z;paint()}
+function readout(p){if(!result)return;const S=cv.width,s=S*V.z,ix=Math.floor((p[0]-(S-s)/2-V.ox)/s*N),iy=Math.floor((p[1]-(S-s)/2-V.oy)/s*N),r=result,h=r.dxOut*N/2;
+ q('df_rd').textContent=`×${V.z.toFixed(2)} · `+(ix>=0&&ix<N&&iy>=0&&iy<N?`x = ${(-h+(ix+.5)*r.dxOut+num('df_cx',0)*1000).toFixed(2)} µm, y = ${(-h+(iy+.5)*r.dxOut+num('df_cy',0)*1000).toFixed(2)} µm, I = ${r.I[iy*N+ix].toFixed(4)}`:'fuori dalla finestra calcolata')}
+cv.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=cp(e);zoomAt(e.deltaY<0?1.2:1/1.2,x,y)},{passive:false});
+const pt=new Map();let pd=0;
+cv.onpointerdown=e=>{pt.set(e.pointerId,cp(e));cv.setPointerCapture(e.pointerId);pd=0;cv.style.cursor='grabbing'};
+cv.onpointermove=e=>{const p=cp(e);if(pt.has(e.pointerId)){const o=pt.get(e.pointerId);pt.set(e.pointerId,p);
+ if(pt.size===1){V.ox+=p[0]-o[0];V.oy+=p[1]-o[1];paint()}else{const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd>0&&d>0)zoomAt(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d}}
+ readout(p)};
+cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);pd=0;cv.style.cursor='grab'};
+cv.ondblclick=e=>{const[x,y]=cp(e);zoomAt(2,x,y)};
+q('df_zi').onclick=()=>zoomAt(1.5,cv.width/2,cv.height/2);q('df_zo').onclick=()=>zoomAt(1/1.5,cv.width/2,cv.height/2);q('df_zf').onclick=()=>{V.z=1;V.ox=V.oy=0;paint()};q('df_int').addEventListener('input',paint);
+['lam','ill'].forEach(i=>{$(i).addEventListener('input',syncLam);$(i).addEventListener('change',syncLam)});
+new MutationObserver(refresh).observe($('naTop'),{childList:true,characterData:true,subtree:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawScheme);
+vis();drawAp();drawScheme();refresh();
+try{VT.push(...tests());renderV()}catch(e){VT.push(['Diffrazione','Esecuzione dei controlli di diffrazione','nessun errore',e.message,false]);renderV()}
+window.DF={fft2d,buildMask,illum,asm,fraun,fromBench,tests,aHalf};window.__redrawDf=()=>{drawAp();drawScheme();paint()};
+})();
+</script>
+<script>
+(function(){
+const g=id=>document.getElementById(id),tabs=[...document.querySelectorAll('.tab')];
+/* ---------- navigazione ---------- */
+function go(p){tabs.forEach(t=>t.classList.toggle('on',t.dataset.pg===p));
+ document.querySelectorAll('.pg').forEach(e=>e.classList.toggle('on',e.id==='pg-'+p));
+ g('naBox').style.visibility=p==='bench'?'visible':'hidden';scrollTo(0,0);
+ if(p==='bench')try{draw()}catch(e){}
+ if(p==='ab'&&window.__redrawAb)try{__redrawAb()}catch(e){}
+ if(p==='diff'&&window.__redrawDf)try{__redrawDf()}catch(e){}}
+tabs.forEach(t=>t.onclick=()=>go(t.dataset.pg));
+/* su schermo stretto le sezioni partono chiuse: il grafico resta a portata di pollice */
+if(matchMedia('(max-width:900px)').matches)document.querySelectorAll('#benchSide .sec[open]').forEach(d=>d.open=false);
+/* ---------- tema chiaro / scuro ---------- */
+const TH=['auto','light','dark'],TL={auto:'Tema: auto',light:'Tema: chiaro',dark:'Tema: scuro'};let ti=0;
+function redrawAll(){for(const f of ['__redrawBench','__redrawAb','__redrawDf'])try{window[f]&&window[f]()}catch(e){}}
+g('thBtn').onclick=()=>{ti=(ti+1)%3;const m=TH[ti];
+ if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);
+ g('thBtn').textContent=TL[m];redrawAll()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TH[ti]==='auto')redrawAll()});
+/* ---------- verifiche ---------- */
+const vd=g('vdlg'),vb=g('vbtn');
+window.__vbadge=()=>{const ko=VT.filter(r=>!r[4]).length;
+ vb.textContent='Verifiche '+(VT.length-ko)+'/'+VT.length+(ko?' ✗':' ✓');vb.classList.toggle('bad',ko>0)};
+renderV();
+vb.onclick=()=>{renderV();vd.showModal?vd.showModal():vd.setAttribute('open','')};
+g('vclose').onclick=()=>vd.close();vd.addEventListener('click',e=>{if(e.target===vd)vd.close()});
+g('vonly').onchange=renderV;g('vfind').oninput=renderV;
+/* ---------- guida ---------- */
+const gd=g('gdlg');g('gbtn').onclick=()=>gd.showModal?gd.showModal():gd.setAttribute('open','');
+g('gclose').onclick=()=>gd.close();gd.addEventListener('click',e=>{if(e.target===gd)gd.close()});
+/* ---------- reset totale (con conferma) ---------- */
+const scope=[...document.querySelectorAll('#dfCard input,#dfCard select,#dfCard textarea,#dNA,#dL,#dM,#dW,#sync,#pg-ab input,#pg-ab select')].filter(e=>e.type!=='file');
+const snap=scope.map(e=>[e,e.type==='checkbox'?e.checked:e.value]);
+const rb=g('rstEv'),lab=rb.textContent;let armed=0,tm;
+rb.onclick=()=>{if(!armed){armed=1;rb.textContent='Sicuro? Clicca di nuovo per azzerare tutto';
+  tm=setTimeout(()=>{armed=0;rb.textContent=lab},4000);return}
+ clearTimeout(tm);armed=0;rb.textContent=lab;
+ try{resetAll()}catch(e){}
+ snap.forEach(([e,v])=>{if(e.type==='checkbox')e.checked=v;else e.value=v;
+  e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});
+ g('df_res')&&(g('df_res').style.display='none');g('df_ph')&&(g('df_ph').style.display='');
+ g('df_err')&&(g('df_err').textContent='');
+ document.querySelectorAll('#dfCard input[type=file]').forEach(f=>f.value='');
+ go('bench')};
+})();
+</script>
+
+</body></html>
